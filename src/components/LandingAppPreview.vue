@@ -93,7 +93,6 @@
                 <span class="lap-status" :class="b.lunas ? 'st-ok' : 'st-warn'">
                   {{ b.lunas ? '● Lunas' : '● DP / Cicilan' }}
                 </span>
-                <span v-if="b.selisih" class="lap-selisih-tag">{{ b.selisih }}</span>
               </div>
 
               <div class="lap-mb-price" @click="expandedBudget = expandedBudget === b.id ? null : b.id">
