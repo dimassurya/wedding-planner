@@ -191,7 +191,7 @@ const FINANCE_STEPS = computed(() => [
     selector: '#panel-keuangan .fh-hero',
     icon: '💰',
     title: 'Tabungan Nikah',
-    desc: 'Saldo tabungan nikahmu saat ini, progress menuju Target Dana Pernikahan, dan status otomatis (Aman / Perlu Menabung / Melebihi Anggaran). Ketuk "🎯 Target Dana Pernikahan" buat mengubahnya, atau "Tambah Dana" buat catat dana masuk/keluar manual.',
+    desc: 'Saldo tabungan nikahmu saat ini, progress menuju Target Dana Pernikahan, dan status otomatis (Aman / Perlu Menabung / Melebihi Anggaran). Ketuk "🎯 Target Dana Pernikahan" buat mengubahnya, atau "Catat Transaksi" buat catat dana masuk/keluar manual.',
   },
   {
     selector: '#panel-keuangan .fh-metrics',

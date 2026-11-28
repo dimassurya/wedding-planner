@@ -368,7 +368,7 @@ export const TIMELINE_CATEGORIES = {
   bayar:     { icon: '💰', label: 'Pembayaran',        color: '#B32E33', tab: 'budget' },
   vendor:    { icon: '🤝', label: 'Vendor',            color: '#0A1D4B', tab: 'vendor' },
   gift:      { icon: '💍', label: 'Mahar & Seserahan', color: '#810100', tab: 'gifts' },
-  keuangan:  { icon: '🏦', label: 'Keuangan',          color: '#3B6D11', tab: 'keuangan' },
+  keuangan:  { icon: '🏦', label: 'Tabungan',          color: '#3B6D11', tab: 'keuangan' },
   acara:     { icon: '❤️', label: 'Hari Pernikahan',   color: '#6E151A', tab: 'home' },
 }
 export const TIMELINE_CATEGORY_ORDER = ['checklist', 'bayar', 'vendor', 'gift', 'keuangan', 'acara']

@@ -61,7 +61,7 @@ const ALL_STEPS = [
   {
     tab: 'budget',
     icon: '💰',
-    title: 'Anggaran',
+    title: 'Budget',
     desc: 'Catat semua estimasi biaya. Vendor yang kamu aktifkan otomatis masuk ke sini.',
   },
   {
@@ -80,7 +80,7 @@ const ALL_STEPS = [
     tab: 'vendor',
     icon: '🤝',
     title: 'Vendor',
-    desc: 'Cari dan bandingkan vendor. Aktifkan "Dipakai" untuk sync harga ke Anggaran otomatis.',
+    desc: 'Cari dan bandingkan vendor. Aktifkan "Dipakai" untuk sync harga ke Budget otomatis.',
   },
   {
     tab: 'gifts',
@@ -100,6 +100,13 @@ const ALL_STEPS = [
     title: 'Dashboard',
     desc: 'Semua ringkasan ada di sini — progres, budget, tamu, dan deadline terdekat.',
   },
+  {
+    selector: '.m-burger',
+    icon: '📱',
+    title: 'Install di iPhone & Android',
+    desc: 'Khusus iPhone: buka di Safari → ketuk tombol Bagikan (kotak panah atas) → "Tambahkan ke Layar Utama" → Tambah. Atau buka menu ☰ lalu ketuk "Install Aplikasi" untuk panduan lengkap.',
+    mobileOnly: true,
+  },
 ]
 
 const stepIdx  = ref(0)
@@ -108,7 +115,11 @@ const tipStyle = ref({})
 const ready    = ref(false)
 
 // Gunakan tab-specific steps kalau store.tourSteps di-set, fallback ke global
-const steps = ref(store.tourSteps ? [...store.tourSteps] : [...ALL_STEPS])
+const steps = ref(
+  store.tourSteps
+    ? [...store.tourSteps]
+    : ALL_STEPS.filter(s => !s.mobileOnly || isMobile.value)
+)
 
 const step   = computed(() => steps.value[stepIdx.value] ?? steps.value[0])
 const isLast = computed(() => stepIdx.value >= steps.value.length - 1)

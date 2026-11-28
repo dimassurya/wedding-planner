@@ -32,7 +32,7 @@
       <span class="mbn-ic">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M3 7V6a2 2 0 0 1 2-2h9"/><circle cx="16.5" cy="13.5" r="1.3" fill="currentColor" stroke="none"/></svg>
       </span>
-      <span class="mbn-lbl">Keuangan</span>
+      <span class="mbn-lbl">Tabungan</span>
     </button>
   </nav>
 </template>
