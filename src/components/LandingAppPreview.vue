@@ -28,36 +28,40 @@
         <!-- 0: BUDGET (1:1 with BudgetTab + MobileBudgetList) -->
         <div v-if="modelValue === 0" class="lap-stack">
           <div class="lap-hero-card">
-            <div class="lap-row-between">
-              <span class="lap-hero-lbl">💰 Budget Pernikahan</span>
-              <b style="font-size: 11px; color: #F0E6CB;">{{ budgetPaidPct }}%</b>
-            </div>
+            <div class="lap-hero-lbl">💰 Budget Pernikahan</div>
             <div class="lap-prog-track"><div class="lap-prog-fill" :style="{ width: budgetPaidPct + '%' }"></div></div>
             <div class="lap-prog-meta">
-              <span>terbayar dari Rp114,5jt</span>
-              <b>Hemat Rp5,5jt</b>
+              <span><b>{{ budgetPaidPct }}%</b> terbayar dari Rp114,5jt</span>
             </div>
-            <div class="lap-bh-stats">
-              <div><b>Rp120jt</b><span>Estimasi</span></div>
-              <div><b>Rp114,5jt</b><span>Aktual</span></div>
-              <div><b>Rp69,5jt</b><span>Dibayar</span></div>
-              <div><b style="color: #F0E6CB;">Rp45,0jt</b><span>Belum</span></div>
+            <div class="lap-bh-stats" style="grid-template-columns: repeat(3, 1fr);">
+              <div>
+                <b>Rp114,5jt</b>
+                <span>Total Biaya</span>
+                <div class="lap-bh-delta">Hemat Rp5,5jt</div>
+              </div>
+              <div><b>Rp69,5jt</b><span>Sudah Dibayar</span></div>
+              <div><b style="color: #F0E6CB;">Rp45,0jt</b><span>Sisa Tagihan</span></div>
             </div>
+            <div class="lap-bh-insight">✨ Hemat Rp5,5jt dari total estimasi awal!</div>
           </div>
 
-          <!-- View Switch + Filter Chips -->
-          <div class="lap-chips">
-            <button type="button" class="lap-chip" :class="{ active: budgetView === 'table' }" @click="budgetView = 'table'">📋 Tabel</button>
-            <button type="button" class="lap-chip" :class="{ active: budgetView === 'jadwal' }" @click="budgetView = 'jadwal'">📅 Jadwal</button>
-            <template v-if="budgetView === 'table'">
-              <button
-                v-for="f in ['all', 'cicilan', 'lunas']" :key="f" type="button"
-                class="lap-chip" :class="{ active: budgetFilter === f }"
-                @click="budgetFilter = f"
-              >
-                {{ f === 'all' ? 'Semua' : f === 'cicilan' ? 'Cicilan' : 'Lunas' }}
-              </button>
-            </template>
+          <!-- View Switch + Action + Filter Chips -->
+          <div class="lap-row-between">
+            <div class="lap-chips" style="flex: 1;">
+              <button type="button" class="lap-chip" :class="{ active: budgetView === 'table' }" @click="budgetView = 'table'">📋 Tabel</button>
+              <button type="button" class="lap-chip" :class="{ active: budgetView === 'jadwal' }" @click="budgetView = 'jadwal'">📅 Jadwal</button>
+            </div>
+            <span class="lap-add-pill">+ Tambah Item</span>
+          </div>
+
+          <div v-if="budgetView === 'table'" class="lap-chips">
+            <button
+              v-for="f in ['all', 'belum', 'cicilan', 'lunas']" :key="f" type="button"
+              class="lap-chip" :class="{ active: budgetFilter === f }"
+              @click="budgetFilter = f"
+            >
+              {{ f === 'all' ? 'Semua' : f === 'belum' ? 'Belum Dibayar' : f === 'cicilan' ? 'DP / Cicilan' : 'Lunas' }}
+            </button>
           </div>
 
           <!-- Jadwal View -->
@@ -74,6 +78,7 @@
 
           <!-- Tabel / MobileBudgetList Cards -->
           <template v-else>
+            <div class="lap-muted" style="text-align: center; font-size: 8px;">Tekan lama kartu untuk pilih banyak</div>
             <div
               v-for="b in filteredBudget" :key="b.id"
               class="lap-card" :class="{ 'lap-card-open': expandedBudget === b.id }"
@@ -112,6 +117,7 @@
                     {{ tm.amount }} {{ tm.paid ? '✓' : '⏳' }}
                   </span>
                 </div>
+                <div class="lap-termin-manage">Atur DP &amp; pembayaran →</div>
               </div>
             </div>
           </template>
@@ -349,7 +355,7 @@
           </div>
         </div>
 
-        <!-- 5: VENDOR (matches real VendorTab + VendorHeroMobile + MobileVendorList) -->
+        <!-- 5: VENDOR (1:1 with VendorHeroMobile + MobileVendorList) -->
         <div v-else-if="modelValue === 5" class="lap-stack">
           <div class="lap-hero-card">
             <div class="lap-row-between">
@@ -358,8 +364,32 @@
             </div>
             <div class="lap-prog-track"><div class="lap-prog-fill" :style="{ width: vendorPct + '%' }"></div></div>
             <div class="lap-prog-meta">
-              <span>{{ vendorDecided }} dari 6 kategori dipilih</span>
-              <b>{{ vendorTotalBiaya }}</b>
+              <span>{{ vendorDecided }} dari 6 kategori selesai</span>
+            </div>
+
+            <div class="lap-hero-chips">
+              <button
+                v-for="st in ['all', 'dipakai', 'included', 'dipertimbangkan', 'batal']" :key="st" type="button"
+                class="lap-hchip" :class="{ on: vendorFilter === st }"
+                @click="vendorFilter = st"
+              >
+                {{ vendorHeroBucketLabel(st) }}
+              </button>
+            </div>
+
+            <div class="lap-vhm-div"></div>
+            <div class="lap-row-between">
+              <div>
+                <div class="lap-muted" style="color: rgba(240,230,203,0.8);">💰 Budget Vendor</div>
+                <div class="lap-hero-val" style="font-size: 16px;">{{ vendorTotalBiaya }}</div>
+              </div>
+              <div class="lap-muted" style="color: rgba(255,255,255,0.8);">{{ vendorDipakaiCount }} vendor dipakai</div>
+            </div>
+
+            <div class="lap-vhm-next">
+              <span>📌 Langkah Berikutnya:</span>
+              <span class="lap-vhm-nchip" @click="vendorCat = 'mua'">💄 MUA</span>
+              <span class="lap-vhm-nchip" @click="vendorCat = 'all'">🎵 Musik</span>
             </div>
           </div>
 
@@ -378,17 +408,6 @@
               @click="vendorCat = c.id"
             >
               {{ c.ico }} {{ c.label }}
-            </button>
-          </div>
-
-          <!-- Status Filter Chips -->
-          <div class="lap-chips">
-            <button
-              v-for="st in ['all', 'dipakai', 'dipertimbangkan', 'included', 'batal']" :key="st" type="button"
-              class="lap-chip" :class="{ active: vendorFilter === st }"
-              @click="vendorFilter = st"
-            >
-              {{ vendorStatusLabel(st) }}
             </button>
           </div>
 
@@ -528,12 +547,12 @@
           <div class="lap-hero-card lap-hm-hero">
             <div class="lap-hm-left">
               <div class="lap-hero-lbl">Hari Bahagia</div>
-              <div class="lap-script-name">Dinda &amp; Raka</div>
-              <div class="lap-hm-date">Minggu, 20 Des 2026</div>
+              <div class="lap-script-name">Raka &amp; Dinda</div>
+              <div class="lap-hm-date">Minggu, 21 Mar 2027</div>
               <div class="lap-hm-sub">08.00 – 14.00 · Akad &amp; Resepsi</div>
             </div>
             <div class="lap-hm-count">
-              <b>128</b>
+              <b>112</b>
               <span>hari lagi</span>
             </div>
           </div>
@@ -544,7 +563,7 @@
               <span class="lap-heart-ico">♥</span>
               <div>
                 <div class="lap-card-title">Pasangan Aktif</div>
-                <div class="lap-muted">Terhubung dengan Raka</div>
+                <div class="lap-muted">Terhubung dengan Dinda</div>
               </div>
             </div>
             <span class="lap-plum">›</span>
@@ -566,14 +585,16 @@
           <div class="lap-card">
             <div class="lap-card-title" style="margin-bottom: 5px;">Deadline Terdekat</div>
             <div class="lap-hm-dl lap-clickable" @click="$emit('update:modelValue', 0)">
-              <span class="lap-tl-date">14 Jul</span>
-              <span class="lap-dl-lbl">DP Catering</span>
-              <span class="lap-dl-soon">3 hari lagi</span>
+              <span class="lap-tl-date">25 Jan</span>
+              <span class="lap-src-tag" style="color: #B32E33; background: rgba(179,46,51,0.1);">Budget</span>
+              <span class="lap-dl-lbl">Termin 2 Catering</span>
+              <span class="lap-dl-soon">Rp15jt ›</span>
             </div>
             <div class="lap-hm-dl lap-clickable" @click="$emit('update:modelValue', 2)">
-              <span class="lap-tl-date">20 Jul</span>
-              <span class="lap-dl-lbl">Urus Surat N1–N4</span>
-              <span class="lap-muted">9 hari lagi</span>
+              <span class="lap-tl-date">10 Feb</span>
+              <span class="lap-src-tag" style="color: #7a5c28; background: rgba(205,159,101,0.18);">Checklist</span>
+              <span class="lap-dl-lbl">Urus N1–N4 KUA</span>
+              <span class="lap-muted">H-39 ›</span>
             </div>
           </div>
 
@@ -590,18 +611,18 @@
                 <div class="lap-prog-track dark"><div class="lap-prog-fill" style="width: 68%"></div></div>
               </button>
               <button type="button" class="lap-hm-bar" @click="$emit('update:modelValue', 5)">
-                <div class="lap-row-between"><span>Vendor</span><b>7/11 · 64%</b></div>
-                <div class="lap-prog-track dark"><div class="lap-prog-fill" style="width: 64%; background: #0A1D4B;"></div></div>
+                <div class="lap-row-between"><span>Vendor</span><b>4/6 · 67%</b></div>
+                <div class="lap-prog-track dark"><div class="lap-prog-fill" style="width: 67%; background: #0A1D4B;"></div></div>
               </button>
             </div>
           </div>
 
-          <!-- 7. Budget + Wedding Fund -->
+          <!-- 7. Budget + Tabungan -->
           <div class="lap-grid-2">
             <button type="button" class="lap-card lap-clickable" @click="$emit('update:modelValue', 0)">
               <div class="lap-card-title">💰 Budget</div>
-              <div class="lap-stat-num">Rp84,5jt</div>
-              <div class="lap-muted">dibayar 53%</div>
+              <div class="lap-stat-num">Rp114,5jt</div>
+              <div class="lap-muted">dibayar 61%</div>
             </button>
             <button type="button" class="lap-card lap-clickable" @click="$emit('update:modelValue', 1)">
               <div class="lap-card-title">🏦 Tabungan</div>
@@ -614,20 +635,20 @@
           <div class="lap-grid-2">
             <button type="button" class="lap-card lap-clickable" @click="$emit('update:modelValue', 3)">
               <div class="lap-card-title">👥 Tamu</div>
-              <div class="lap-stat-num">212 <small style="font-size: 9px; font-weight: 400;">org</small></div>
-              <div class="lap-muted">🟢 160 · 🟡 32</div>
+              <div class="lap-stat-num">150 <small style="font-size: 9px; font-weight: 400;">org</small></div>
+              <div class="lap-muted">🟢 100 · 🟡 32</div>
             </button>
             <button type="button" class="lap-card lap-clickable" @click="$emit('update:modelValue', 5)">
               <div class="lap-card-title">🤝 Vendor</div>
-              <div class="lap-stat-num">7 <small style="font-size: 9px; font-weight: 400;">/ 11 kat</small></div>
-              <div class="lap-muted">5 dipakai · 2 kandidat</div>
+              <div class="lap-stat-num">4 <small style="font-size: 9px; font-weight: 400;">/ 6 kat</small></div>
+              <div class="lap-muted">3 dipakai · 1 dipertimbangkan</div>
             </button>
           </div>
 
           <!-- 9. Insight & Rekomendasi -->
           <div class="lap-card">
             <div class="lap-card-title">💡 Insight &amp; Rekomendasi</div>
-            <div class="lap-muted lap-mt-1">✨ Prioritaskan pelunasan DP Catering sebelum 14 Jul.</div>
+            <div class="lap-muted lap-mt-1">✨ Finalisasi pilihan WO sebelum technical meeting bulan depan.</div>
           </div>
         </div>
 
@@ -683,7 +704,7 @@
               <span class="lap-kicker">Kolaborasi Pasangan</span>
               <span class="lap-status st-ok">● Realtime</span>
             </div>
-            <div class="lap-card-title lap-mt-1">Dinda &amp; Raka Terhubung</div>
+            <div class="lap-card-title lap-mt-1">Raka &amp; Dinda Terhubung</div>
             <div class="lap-muted lap-mt-1">Semua perubahan tamu, budget, &amp; checklist langsung tersinkron di HP berdua.</div>
           </div>
           <div class="lap-card">
@@ -771,9 +792,12 @@ const budgetSchedule = [
   { id: 3, date: '20 Agu', item: 'Busana Keluarga', termin: 'Pelunasan Jahit', amount: 'Rp4,5jt' },
 ]
 const filteredBudget = computed(() =>
-  budgetItems.value.filter(b =>
-    budgetFilter.value === 'all' ? true : budgetFilter.value === 'lunas' ? b.lunas : !b.lunas
-  )
+  budgetItems.value.filter(b => {
+    if (budgetFilter.value === 'all') return true
+    if (budgetFilter.value === 'lunas') return b.lunas
+    if (budgetFilter.value === 'belum') return !b.lunas && b.pct === 0
+    return !b.lunas && b.pct > 0
+  })
 )
 
 // Tabungan state (1:1 with FinanceTab)
@@ -942,6 +966,7 @@ const filteredVendors = computed(() => {
 })
 const vendorDecided = computed(() => vendors.value.filter(v => v.status === 'dipakai' || v.status === 'included').length)
 const vendorPct = computed(() => Math.round((vendorDecided.value / 6) * 100))
+const vendorDipakaiCount = computed(() => vendors.value.filter(v => v.status === 'dipakai').length)
 const vendorTotalBiaya = computed(() => {
   const sum = vendors.value.filter(v => v.status === 'dipakai').reduce((s, v) => s + v.priceNum, 0)
   return 'Rp ' + (sum / 1000000).toFixed(1).replace('.', ',') + 'jt'
@@ -952,10 +977,17 @@ function cycleVendorStatus(v) {
   v.status = VSTATUS_CYCLE[(i + 1) % VSTATUS_CYCLE.length]
 }
 function vendorStatusShort(s) {
-  return { dipakai: '✓ Dipakai', dipertimbangkan: '⭐ Kandidat', included: '🔗 Included', batal: '○ Belum' }[s] || s
+  return { dipakai: '✓ Dipakai', dipertimbangkan: '⭐ Dipertimbangkan', included: '🔗 Included', batal: '○ Belum Dipilih' }[s] || s
 }
-function vendorStatusLabel(s) {
-  return { all: 'Semua', dipakai: '✓ Dipakai', dipertimbangkan: '⭐ Dipertimbangkan', included: '🔗 Included', batal: '○ Belum Dipilih' }[s] || s
+function vendorHeroBucketLabel(s) {
+  const cnt = s === 'all' ? '' : vendors.value.filter(v => v.status === s).length + ' '
+  return {
+    all: 'Semua',
+    dipakai: cnt + 'Dipakai',
+    included: cnt + 'Included',
+    dipertimbangkan: cnt + 'Dipertimbangkan',
+    batal: cnt + 'Belum Dipilih',
+  }[s] || s
 }
 
 // Dokumen Nikah state
@@ -1411,6 +1443,69 @@ const filteredRundown = computed(() =>
 .lap-mb-price { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; cursor: pointer; }
 .lap-due-pill { background: #F0E6CB; color: #7a5c28; border-radius: 100px; padding: 1.5px 6px; font-size: 8px; font-weight: 600; }
 .lap-termin-row { display: flex; align-items: center; justify-content: space-between; font-size: 9px; padding: 2px 0; color: #240808; }
+.lap-termin-manage {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed #DDD0C4;
+  font-size: 9px;
+  font-weight: 700;
+  color: #6E151A;
+  text-align: right;
+}
+.lap-bh-delta {
+  display: inline-block;
+  margin-top: 2px;
+  background: rgba(234, 243, 222, 0.92);
+  color: #2b5010;
+  border-radius: 100px;
+  padding: 0.5px 5px;
+  font-size: 7px;
+  font-weight: 700;
+}
+.lap-bh-insight {
+  margin-top: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 4px 7px;
+  font-size: 8.5px;
+  color: #F0E6CB;
+}
+.lap-add-pill {
+  flex: none;
+  background: #6E151A;
+  color: #fff;
+  border-radius: 100px;
+  padding: 3.5px 8px;
+  font-size: 8.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lap-vhm-div { height: 1px; background: rgba(255,255,255,0.16); margin: 7px 0; }
+.lap-vhm-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  font-size: 8px;
+  color: rgba(240,230,203,0.9);
+}
+.lap-vhm-nchip {
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 100px;
+  padding: 1.5px 6px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lap-src-tag {
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 7.5px;
+  font-weight: 700;
+  flex: none;
+}
 
 .lap-status { border-radius: 100px; padding: 2px 7px; font-size: 8px; font-weight: 600; display: inline-block; }
 .st-ok { background: #EAF3DE; color: #2b5010; }
