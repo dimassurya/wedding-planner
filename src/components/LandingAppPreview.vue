@@ -117,58 +117,96 @@
           </template>
         </div>
 
-        <!-- 1: KEUANGAN -->
+        <!-- 1: TABUNGAN (1:1 with FinanceTab + MobileFinanceList) -->
         <div v-else-if="modelValue === 1" class="lap-stack">
           <div class="lap-hero-card">
-            <div class="lap-hero-lbl">Target Dana Nikah</div>
-            <div class="lap-hero-val">Rp150.000.000</div>
+            <div class="lap-hero-lbl">💰 Tabungan Nikah</div>
+            <div class="lap-muted" style="color: rgba(255,255,255,0.72); margin-top: 3px;">Saldo Tabungan</div>
+            <div class="lap-hero-val">Rp96.000.000</div>
             <div class="lap-prog-track"><div class="lap-prog-fill" style="width: 64%"></div></div>
-            <div class="lap-prog-meta"><span>Terkumpul Rp96jt</span><b>64%</b></div>
+            <div class="lap-prog-meta"><span>64%</span><span>dari target terkumpul</span></div>
+            <div class="lap-hero-row">
+              <div><span>🎯 Target Dana</span><b>Rp150.000.000</b></div>
+              <div class="lap-right"><span>Masih Perlu Ditabung</span><b>Rp54.000.000</b></div>
+            </div>
+            <div class="lap-fh-btn">+ Catat Transaksi</div>
           </div>
 
           <div class="lap-grid-2">
             <div class="lap-card">
-              <span class="lap-side-tag bg-pria">Pria</span>
-              <div class="lap-stat-num">Rp52,0jt</div>
+              <div class="lap-plus">+ Rp104,5jt</div>
+              <div class="lap-muted">Total Dana Masuk</div>
             </div>
             <div class="lap-card">
-              <span class="lap-side-tag bg-wanita">Wanita</span>
-              <div class="lap-stat-num">Rp44,0jt</div>
+              <div class="lap-minus">− Rp8,5jt</div>
+              <div class="lap-muted">Total Dana Keluar</div>
+            </div>
+            <div class="lap-card">
+              <div class="lap-plum">Rp114,5jt</div>
+              <div class="lap-muted">Total Biaya (Budget)</div>
+            </div>
+            <div class="lap-card">
+              <div class="lap-plum">Rp45,0jt</div>
+              <div class="lap-muted">Tagihan Tersisa</div>
             </div>
           </div>
 
           <div class="lap-chips">
             <button
-              v-for="s in ['all', 'pria', 'wanita']" :key="s" type="button"
+              v-for="s in ['all', 'masuk', 'keluar', 'pria', 'wanita']" :key="s" type="button"
               class="lap-chip" :class="{ active: savingFilter === s }"
               @click="savingFilter = s"
             >
-              {{ s === 'all' ? 'Semua' : s === 'pria' ? 'Pria' : 'Wanita' }}
+              {{ s === 'all' ? 'Semua' : s === 'masuk' ? 'Masuk' : s === 'keluar' ? 'Keluar' : s === 'pria' ? 'Pria' : 'Wanita' }}
             </button>
           </div>
 
           <div v-for="t in filteredSavings" :key="t.id" class="lap-card lap-row-between">
             <div>
               <div class="lap-card-title">{{ t.title }}</div>
-              <div class="lap-muted">{{ t.date }} · {{ t.side === 'pria' ? 'Mempelai Pria' : 'Mempelai Wanita' }}</div>
+              <div class="lap-muted">{{ t.date }} · {{ t.sideLabel }}</div>
             </div>
-            <span class="lap-plus">+{{ t.amount }}</span>
+            <span :class="t.type === 'keluar' ? 'lap-minus' : 'lap-plus'">
+              {{ t.type === 'keluar' ? '−' : '+' }}{{ t.amount }}
+            </span>
           </div>
         </div>
 
-        <!-- 2: CHECKLIST -->
+        <!-- 2: CHECKLIST (1:1 with ChecklistTab) -->
         <div v-else-if="modelValue === 2" class="lap-stack">
-          <div class="lap-card">
+          <div class="lap-hero-card">
             <div class="lap-row-between">
-              <span class="lap-muted">Progress Persiapan</span>
-              <b class="lap-stat-num">{{ checklistPct }}%</b>
+              <span class="lap-hero-lbl">✅ Checklist Persiapan</span>
+              <span class="lap-pdf-pill">📄 Export PDF</span>
             </div>
-            <div class="lap-prog-track dark"><div class="lap-prog-fill" :style="{ width: checklistPct + '%' }"></div></div>
-            <div class="lap-muted lap-mt-1">{{ checklistDone }} dari {{ checklistItems.length }} tugas selesai · H-128</div>
+            <div class="lap-prog-track"><div class="lap-prog-fill" :style="{ width: checklistPct + '%' }"></div></div>
+            <div class="lap-prog-meta"><span>{{ checklistPct }}%</span><span>tugas selesai</span></div>
+            <div class="lap-bh-stats" style="grid-template-columns: repeat(3, 1fr);">
+              <div><b>{{ checklistItems.length }}</b><span>Total Tugas</span></div>
+              <div><b>{{ checklistDone }}</b><span>Selesai</span></div>
+              <div><b style="color: #F0E6CB;">{{ checklistItems.length - checklistDone }}</b><span>Belum</span></div>
+            </div>
+          </div>
+
+          <input
+            v-model="checklistQuery"
+            type="text"
+            placeholder="Cari tugas atau catatan..."
+            class="lap-search"
+          >
+
+          <div class="lap-chips">
+            <button
+              v-for="f in ['all', 'todo', 'done']" :key="f" type="button"
+              class="lap-chip" :class="{ active: checklistFilter === f }"
+              @click="checklistFilter = f"
+            >
+              {{ f === 'all' ? 'Semua' : f === 'todo' ? 'Belum Selesai' : 'Selesai' }}
+            </button>
           </div>
 
           <button
-            v-for="c in checklistItems" :key="c.id" type="button"
+            v-for="c in filteredChecklist" :key="c.id" type="button"
             class="lap-card lap-check-row"
             @click="c.done = !c.done"
           >
@@ -288,6 +326,10 @@
 
         <!-- 4: TIMELINE -->
         <div v-else-if="modelValue === 4" class="lap-stack">
+          <div class="lap-hero-card">
+            <div class="lap-hero-lbl">📅 Timeline Menuju Hari H</div>
+            <div class="lap-muted" style="color: rgba(255,255,255,0.78); margin-top: 3px;">Gabungan otomatis deadline Checklist, Pembayaran &amp; Vendor</div>
+          </div>
           <div class="lap-chips">
             <button
               v-for="cat in ['Semua', 'Pembayaran', 'Checklist', 'Vendor']" :key="cat" type="button"
@@ -412,14 +454,20 @@
           </div>
         </div>
 
-        <!-- 6: DOKUMEN NIKAH -->
+        <!-- 6: DOKUMEN NIKAH (1:1 with AdminTab) -->
         <div v-else-if="modelValue === 6" class="lap-stack">
-          <div class="lap-card">
+          <div class="lap-hero-card">
             <div class="lap-row-between">
-              <span class="lap-muted">Kelengkapan Berkas KUA</span>
-              <b class="lap-plum">{{ docsDone }} / {{ docItems.length }}</b>
+              <span class="lap-hero-lbl">📄 Dokumen Nikah</span>
+              <span class="lap-pdf-pill">📄 Export PDF</span>
             </div>
-            <div class="lap-prog-track dark"><div class="lap-prog-fill" :style="{ width: Math.round((docsDone / docItems.length) * 100) + '%' }"></div></div>
+            <div class="lap-prog-track"><div class="lap-prog-fill" :style="{ width: Math.round((docsDone / docItems.length) * 100) + '%' }"></div></div>
+            <div class="lap-prog-meta"><span>{{ Math.round((docsDone / docItems.length) * 100) }}%</span><span>syarat lengkap</span></div>
+            <div class="lap-bh-stats" style="grid-template-columns: repeat(3, 1fr);">
+              <div><b>{{ docItems.length }}</b><span>Total Syarat</span></div>
+              <div><b>{{ docsDone }}</b><span>Lengkap</span></div>
+              <div><b style="color: #F0E6CB;">{{ docItems.length - docsDone }}</b><span>Belum</span></div>
+            </div>
           </div>
           <button
             v-for="d in docItems" :key="d.id" type="button"
@@ -428,15 +476,39 @@
           >
             <span class="lap-card-title">{{ d.name }}</span>
             <span class="lap-status" :class="d.done ? 'st-ok' : 'st-warn'">
-              {{ d.done ? '✓ Siap' : 'Belum' }}
+              {{ d.done ? '✓ Lengkap' : 'Belum' }}
             </span>
           </button>
         </div>
 
-        <!-- 7: MAHAR & SESERAHAN -->
+        <!-- 7: MAHAR & SESERAHAN (1:1 with GiftsTab) -->
         <div v-else-if="modelValue === 7" class="lap-stack">
+          <div class="lap-hero-card">
+            <div class="lap-row-between">
+              <span class="lap-hero-lbl">💍 Mahar &amp; Seserahan</span>
+              <span class="lap-pdf-pill">📄 Export PDF</span>
+            </div>
+            <div class="lap-prog-track"><div class="lap-prog-fill" :style="{ width: giftsPct + '%' }"></div></div>
+            <div class="lap-prog-meta"><span>{{ giftsPct }}%</span><span>persiapan selesai</span></div>
+            <div class="lap-bh-stats" style="grid-template-columns: repeat(3, 1fr);">
+              <div><b>{{ giftsReady }}</b><span>Sudah Dibeli</span></div>
+              <div><b>{{ giftItems.length - giftsReady }}</b><span>Belum Dibeli</span></div>
+              <div><b style="color: #F0E6CB;">Rp18,5jt</b><span>Total Nilai</span></div>
+            </div>
+          </div>
+
+          <div class="lap-chips">
+            <button
+              v-for="gt in ['all', 'Mahar', 'Seserahan']" :key="gt" type="button"
+              class="lap-chip" :class="{ active: giftFilter === gt }"
+              @click="giftFilter = gt"
+            >
+              {{ gt === 'all' ? 'Semua' : gt === 'Mahar' ? '💍 Mahar' : '🎁 Seserahan' }}
+            </button>
+          </div>
+
           <button
-            v-for="g in giftItems" :key="g.id" type="button"
+            v-for="g in filteredGifts" :key="g.id" type="button"
             class="lap-card lap-row-between lap-clickable"
             @click="g.ready = !g.ready"
           >
@@ -559,6 +631,51 @@
           </div>
         </div>
 
+        <!-- 10: RUNDOWN HARI H (1:1 with RundownTab + MobileRundownList) -->
+        <div v-else-if="modelValue === 10" class="lap-stack">
+          <div class="lap-hero-card">
+            <div class="lap-row-between">
+              <span class="lap-hero-lbl">⏱ Rundown Acara Hari H</span>
+            </div>
+            <div class="lap-chips" style="margin-top: 6px;">
+              <span class="lap-pdf-pill">📄 Export PDF</span>
+              <span class="lap-pdf-pill">📲 Salin WA</span>
+            </div>
+            <div class="lap-prog-track"><div class="lap-prog-fill" :style="{ width: rundownPct + '%' }"></div></div>
+            <div class="lap-prog-meta"><span>{{ rundownPct }}%</span><span>kegiatan selesai</span></div>
+            <div class="lap-bh-stats" style="grid-template-columns: repeat(3, 1fr);">
+              <div><b>{{ rundownItems.length }}</b><span>Kegiatan</span></div>
+              <div><b>3</b><span>Sesi Acara</span></div>
+              <div><b style="color: #F0E6CB;">07–14</b><span>Jam</span></div>
+            </div>
+          </div>
+
+          <div class="lap-chips">
+            <button
+              v-for="s in ['all', 'Persiapan', 'Akad Nikah', 'Resepsi']" :key="s" type="button"
+              class="lap-chip" :class="{ active: rundownSesi === s }"
+              @click="rundownSesi = s"
+            >
+              {{ s === 'all' ? 'Semua' : s }}
+            </button>
+          </div>
+
+          <button
+            v-for="r in filteredRundown" :key="r.id" type="button"
+            class="lap-card lap-tl-row lap-clickable"
+            @click="r.done = !r.done"
+          >
+            <span class="lap-rd-time">{{ r.time }}</span>
+            <div class="lap-tl-body">
+              <div class="lap-card-title" :style="r.done ? 'text-decoration: line-through; color: #9C7575;' : ''">{{ r.title }}</div>
+              <div class="lap-muted">{{ r.sesi }} · {{ r.pic }}</div>
+            </div>
+            <span class="lap-status" :class="r.done ? 'st-ok' : 'st-warn'">
+              {{ r.done ? '✓' : '⏳' }}
+            </span>
+          </button>
+        </div>
+
         <!-- 9: KOLABORASI -->
         <div v-else class="lap-stack">
           <div class="lap-card lap-card-open">
@@ -612,7 +729,7 @@ const bottomNavs = [
   { tabIdx: 3, icon: '👥', label: 'Tamu' },
   { tabIdx: 5, icon: '🤝', label: 'Vendor' },
   { tabIdx: 0, icon: '💰', label: 'Budget' },
-  { tabIdx: 2, icon: '📝', label: 'Checklist' },
+  { tabIdx: 1, icon: '🏦', label: 'Tabungan' },
 ]
 
 // Budget state (1:1 with BudgetTab + MobileBudgetList)
@@ -659,18 +776,25 @@ const filteredBudget = computed(() =>
   )
 )
 
-// Keuangan state
+// Tabungan state (1:1 with FinanceTab)
 const savingFilter = ref('all')
 const savings = [
-  { id: 1, title: 'Setoran rutin bulan ini', date: 'Hari ini', side: 'pria', amount: 'Rp3,0jt' },
-  { id: 2, title: 'Bonus tahunan', date: '3 hari lalu', side: 'wanita', amount: 'Rp8,5jt' },
-  { id: 3, title: 'Tabungan bersama', date: '12 hari lalu', side: 'pria', amount: 'Rp5,0jt' },
+  { id: 1, title: 'Setoran rutin bulan ini', date: 'Hari ini', side: 'pria', type: 'masuk', sideLabel: 'Mempelai Pria', amount: 'Rp3,0jt' },
+  { id: 2, title: 'Bonus tahunan', date: '3 hari lalu', side: 'wanita', type: 'masuk', sideLabel: 'Mempelai Wanita', amount: 'Rp8,5jt' },
+  { id: 3, title: 'DP 1 Catering Nusantara', date: '10 hari lalu', side: 'pria', type: 'keluar', sideLabel: 'Dari Tabungan', amount: 'Rp8,5jt' },
+  { id: 4, title: 'Tabungan bersama', date: '12 hari lalu', side: 'pria', type: 'masuk', sideLabel: 'Mempelai Pria', amount: 'Rp5,0jt' },
 ]
 const filteredSavings = computed(() =>
-  savings.filter(t => savingFilter.value === 'all' || t.side === savingFilter.value)
+  savings.filter(t => {
+    if (savingFilter.value === 'all') return true
+    if (savingFilter.value === 'masuk' || savingFilter.value === 'keluar') return t.type === savingFilter.value
+    return t.side === savingFilter.value
+  })
 )
 
 // Checklist state
+const checklistQuery = ref('')
+const checklistFilter = ref('all')
 const checklistItems = ref([
   { id: 1, title: 'Booking venue akad & resepsi', due: 'H-180', done: true },
   { id: 2, title: 'Pilih vendor catering & test food', due: 'H-150', done: true },
@@ -682,6 +806,13 @@ const checklistItems = ref([
 ])
 const checklistDone = computed(() => checklistItems.value.filter(c => c.done).length)
 const checklistPct = computed(() => Math.round((checklistDone.value / checklistItems.value.length) * 100))
+const filteredChecklist = computed(() => {
+  const q = checklistQuery.value.trim().toLowerCase()
+  return checklistItems.value.filter(c => {
+    const fMatch = checklistFilter.value === 'all' ? true : checklistFilter.value === 'done' ? c.done : !c.done
+    return fMatch && c.title.toLowerCase().includes(q)
+  })
+})
 
 // Tamu state
 const guestQuery = ref('')
@@ -839,12 +970,33 @@ const docItems = ref([
 const docsDone = computed(() => docItems.value.filter(d => d.done).length)
 
 // Mahar & Seserahan state
+const giftFilter = ref('all')
 const giftItems = ref([
   { id: 1, type: 'Mahar', name: 'Alat Salat & Logam Mulia 10gr', ready: true },
   { id: 2, type: 'Seserahan', name: 'Kain Batik & Kebaya (7 Box)', ready: true },
   { id: 3, type: 'Seserahan', name: 'Kosmetik & Parfum', ready: false },
-  { id: 4, type: 'Souvenir', name: '300 pcs Pouch Custom', ready: false },
+  { id: 4, type: 'Seserahan', name: '300 pcs Pouch Custom (Souvenir)', ready: false },
 ])
+const giftsReady = computed(() => giftItems.value.filter(g => g.ready).length)
+const giftsPct = computed(() => Math.round((giftsReady.value / giftItems.value.length) * 100))
+const filteredGifts = computed(() =>
+  giftItems.value.filter(g => giftFilter.value === 'all' || g.type === giftFilter.value)
+)
+
+// Rundown Hari H state
+const rundownSesi = ref('all')
+const rundownItems = ref([
+  { id: 1, time: '07.00', sesi: 'Persiapan', title: 'Make Up & Busana Pengantin', pic: 'MUA & WO', done: true },
+  { id: 2, time: '08.00', sesi: 'Akad Nikah', title: 'Prosesi Akad & Ijab Qabul', pic: 'Penghulu & MC', done: true },
+  { id: 3, time: '09.30', sesi: 'Akad Nikah', title: 'Sungkeman & Foto Keluarga', pic: 'WO & Fotografer', done: false },
+  { id: 4, time: '11.00', sesi: 'Resepsi', title: 'Kirab Pengantin & Salam Tamu', pic: 'MC & Catering', done: false },
+  { id: 5, time: '13.30', sesi: 'Resepsi', title: 'Ramah Tamah & Penutup', pic: 'WO', done: false },
+])
+const rundownDone = computed(() => rundownItems.value.filter(r => r.done).length)
+const rundownPct = computed(() => Math.round((rundownDone.value / rundownItems.value.length) * 100))
+const filteredRundown = computed(() =>
+  rundownItems.value.filter(r => rundownSesi.value === 'all' || r.sesi === rundownSesi.value)
+)
 </script>
 
 <style scoped>
@@ -1001,6 +1153,36 @@ const giftItems = ref([
 .lap-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700; color: #6E151A; margin-top: 2px; line-height: 1.1; }
 .lap-row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lap-plus { font-size: 10.5px; font-weight: 700; color: #2b5010; }
+.lap-minus { font-size: 10.5px; font-weight: 700; color: #9c1f24; }
+.lap-fh-btn {
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(240, 230, 203, 0.35);
+  border-radius: 100px;
+  padding: 5px 10px;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #F0E6CB;
+}
+.lap-pdf-pill {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(240, 230, 203, 0.35);
+  border-radius: 100px;
+  padding: 2px 7px;
+  font-size: 8px;
+  font-weight: 600;
+  color: #F0E6CB;
+  white-space: nowrap;
+}
+.lap-rd-time {
+  width: 34px;
+  flex: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6E151A;
+}
 
 .lap-chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: none; }
 .lap-chips::-webkit-scrollbar { display: none; }
