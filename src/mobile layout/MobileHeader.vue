@@ -1,8 +1,8 @@
 <template>
   <header class="m-header">
     <div class="m-brand">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#B32E33" stroke="#B32E33" stroke-width="1.5" stroke-linejoin="round"/></svg>
-      <span>Wedding Planner</span>
+      <BrandLogo :size="24" />
+      <span>Soulmate Planner</span>
     </div>
     <div class="m-header-actions">
       <button class="m-guide-btn" aria-label="Panduan" @click="store.startTour()">
@@ -17,6 +17,7 @@
 
 <script setup>
 import { useWeddingStore } from '../stores/wedding'
+import BrandLogo from '../components/BrandLogo.vue'
 defineEmits(['toggle-menu'])
 const store = useWeddingStore()
 </script>

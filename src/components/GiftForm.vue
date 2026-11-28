@@ -22,13 +22,13 @@
       <div class="field">
         <label>Harga Estimasi</label>
         <div class="cur-wrap"><span class="cur-rp">Rp</span>
-          <input class="cur" type="text" inputmode="numeric" :value="grp(gift.hargaEstimasi)" @input="e => onCur('hargaEstimasi', e)">
+          <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="gift.hargaEstimasi ? grp(gift.hargaEstimasi) : ''" @input="e => onCur('hargaEstimasi', e)">
         </div>
       </div>
       <div class="field">
         <label>Harga Aktual</label>
         <div class="cur-wrap"><span class="cur-rp">Rp</span>
-          <input class="cur" type="text" inputmode="numeric" :value="grp(gift.hargaAktual)" @input="e => onCur('hargaAktual', e)">
+          <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="gift.hargaAktual ? grp(gift.hargaAktual) : ''" @input="e => onCur('hargaAktual', e)">
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed, reactive, watch } from 'vue'
 import { supabase } from '../lib/supabase'
 import {
-  BUDGET_SEED, ADMIN_SEED, CHECKLIST_SEED,
+  BUDGET_SEED, ADMIN_SEED, CHECKLIST_SEED, RUNDOWN_TEMPLATE,
   VENDOR_CATEGORIES, WP_TABS,
 } from '../data/constants'
 import { downloadJSON, downloadCSV, dateStamp, toCSV, fmt } from '../utils/index'
@@ -97,6 +97,7 @@ export const useWeddingStore = defineStore('wedding', () => {
   const admin     = ref([])
   const checklist = ref([])
   const timeline  = ref([])
+  const rundown   = ref([])
 
   // Tab terakhir yang dibuka diingat di localStorage — refresh (sengaja
   // atau tidak) balikin user ke halaman yang sama, bukan dilempar ke Home.
@@ -542,6 +543,7 @@ export const useWeddingStore = defineStore('wedding', () => {
     scheduleDiffSync('gifts',  'wedding_gifts', gifts)
     scheduleDiffSync('budget', 'budget_items',  budget)
   }
+  function saveRundown() { scheduleDiffSync('rundown', 'wedding_rundown', rundown) }
 
   function _settingsPayload() {
     return {
@@ -1055,12 +1057,38 @@ export const useWeddingStore = defineStore('wedding', () => {
     return row.id
   }
 
+  async function addBudgetItems(names) {
+    const clean = (names || []).map(n => String(n || '').trim()).filter(Boolean)
+    if (!clean.length) return 0
+    const uid = ownerUserId.value || user.value.id
+    const payload = clean.map(item => ({
+      owner_user_id: uid, item, estimasi: 0, aktual: 0, uangMuka: 0, dibayar: 0, jatuhTempo: null, remarks: '', originType: 'manual',
+    }))
+    const { data: rows, error } = await supabase.from('budget_items').insert(payload).select()
+    if (error || !rows?.length) { toast('Gagal menambah item, coba lagi'); return 0 }
+    for (const row of rows) {
+      budget.value.push(row)
+      _shadow.budget.set(row.id, JSON.parse(JSON.stringify(row)))
+    }
+    bFilter.value = 'all'
+    toast(`${rows.length} pos ditambahkan ke Budget`)
+    return rows.length
+  }
+
   // Buang entri pembayaran lokal item yang dihapus. Server sudah cascade
   // (FK on delete cascade), ini cuma biar state lokal & shadow ikut bersih.
   function _forgetPaymentsLocal(itemId) {
-    if (!payments.value.some(p => p.budgetItemId === itemId)) return
-    payments.value = payments.value.filter(p => p.budgetItemId !== itemId)
-    saveP()
+    const removedPayIds = new Set(payments.value.filter(p => p.budgetItemId === itemId).map(p => p.id))
+    if (removedPayIds.size) {
+      payments.value = payments.value.filter(p => p.budgetItemId !== itemId)
+      saveP()
+    }
+    const linkedFund = fund.value.filter(f => f.budgetItemId === itemId || (f.budgetPaymentId != null && removedPayIds.has(f.budgetPaymentId)))
+    if (linkedFund.length) {
+      const linkedIds = new Set(linkedFund.map(f => f.id))
+      fund.value = fund.value.filter(f => !linkedIds.has(f.id))
+      for (const id of linkedIds) _shadow.fund?.delete?.(id)
+    }
   }
 
   async function delBudget(id) {
@@ -1276,6 +1304,70 @@ export const useWeddingStore = defineStore('wedding', () => {
     saveGifts(); toast('Item dihapus')
   }
 
+  // ── Rundown CRUD ────────────────────────────────────────────────────
+  async function addRundownItem(payload) {
+    const uid = ownerUserId.value || user.value.id
+    const { data: row, error } = await supabase.from('wedding_rundown')
+      .insert({
+        owner_user_id: uid,
+        sesi: payload.sesi || 'Akad Nikah',
+        jamMulai: payload.jamMulai || '',
+        jamSelesai: payload.jamSelesai || '',
+        kegiatan: payload.kegiatan || '',
+        pic: payload.pic || '',
+        lokasi: payload.lokasi || '',
+        catatan: payload.catatan || '',
+        selesai: false,
+        position: rundown.value.length,
+        updatedBy: currentUserName.value,
+      })
+      .select().single()
+    if (error || !row) { toast(_errMsg(error, 'menambah rundown')); return null }
+    rundown.value.push(row)
+    _shadow.rundown?.set?.(row.id, JSON.parse(JSON.stringify(row)))
+    return row
+  }
+
+  async function delRundown(id) {
+    const r = rundown.value.find(x => x.id === id)
+    if (!r) return
+    const ok = await askConfirm({
+      title: 'Hapus kegiatan?',
+      message: `"${r.kegiatan || 'tanpa nama'}" akan dihapus dari rundown.`,
+      confirmLabel: 'Hapus',
+    })
+    if (!ok) return
+    rundown.value = rundown.value.filter(x => x.id !== id)
+    saveRundown(); toast('Kegiatan dihapus')
+  }
+
+  async function seedRundownTemplate() {
+    if (rundown.value.length) {
+      const ok = await askConfirm({
+        title: 'Tambahkan template rundown?',
+        message: 'Template Akad Nikah & Resepsi akan ditambahkan ke daftar rundown yang sudah ada.',
+        confirmLabel: 'Tambahkan',
+      })
+      if (!ok) return
+    }
+    const uid = ownerUserId.value || user.value.id
+    const by = currentUserName.value
+    const payload = RUNDOWN_TEMPLATE.map((t, idx) => ({
+      owner_user_id: uid,
+      ...t,
+      selesai: false,
+      position: rundown.value.length + idx,
+      updatedBy: by,
+    }))
+    const { data: rows, error } = await supabase.from('wedding_rundown').insert(payload).select()
+    if (error || !rows?.length) { toast(_errMsg(error, 'menambahkan template')); return }
+    for (const row of rows) {
+      rundown.value.push(row)
+      _shadow.rundown?.set?.(row.id, JSON.parse(JSON.stringify(row)))
+    }
+    toast(`${rows.length} kegiatan template ditambahkan`)
+  }
+
   async function delAdminGroup(id) {
     const g = admin.value.find(x => x.id === id)
     if (!g) return
@@ -1384,7 +1476,7 @@ export const useWeddingStore = defineStore('wedding', () => {
           // kali — kalau state lokal sempat nggak sinkron pas itu terjadi,
           // baris Budget-nya bisa kegandain (kejadian nyata, sudah dibenerin
           // datanya di database).
-          const newStatus = stat === 'jadi' ? 'dipakai' : 'batal'
+          const newStatus = stat === 'jadi' ? 'dipakai' : stat === 'dipertimbangkan' ? 'dipertimbangkan' : 'batal'
           const newJadi = newStatus === 'dipakai'
           if (v.status !== newStatus || v.jadi !== newJadi) {
             v.status = newStatus
@@ -1489,6 +1581,7 @@ export const useWeddingStore = defineStore('wedding', () => {
         admin: admin.value,
         checklist: checklist.value,
         timeline: timeline.value,
+        rundown: rundown.value,
       },
       settings: _settingsPayload(),
     }, `wedding-planner-${dateStamp()}.json`)
@@ -1520,6 +1613,7 @@ export const useWeddingStore = defineStore('wedding', () => {
       if (Array.isArray(d.admin))     admin.value     = d.admin
       if (Array.isArray(d.checklist)) checklist.value = d.checklist
       if (Array.isArray(d.timeline))  timeline.value  = d.timeline
+      if (Array.isArray(d.rundown))   rundown.value   = d.rundown
       if (Array.isArray(d.budget)) {
         // Backup lama (sebelum originType ada, atau dari sebelum merge
         // Mahar/Seserahan) — derive originType dasar biar budgetOrigin()
@@ -1560,6 +1654,7 @@ export const useWeddingStore = defineStore('wedding', () => {
         _enqueueSync('fund',     () => _diffAndSync('fund', 'wedding_fund_transactions', fund.value)),
         _enqueueSync('vendors',  () => _diffAndSync('vendors', 'vendors', vendors.value)),
         _enqueueSync('gifts',    () => _diffAndSync('gifts', 'wedding_gifts', gifts.value)),
+        _enqueueSync('rundown',  () => _diffAndSync('rundown', 'wedding_rundown', rundown.value)),
         _diffAndSyncNested('adminGroups', 'admin_groups', 'adminItems', 'admin_items', admin.value),
         _diffAndSyncNested('checklistGroups', 'checklist_groups', 'checklistItems', 'checklist_items', checklist.value),
       ])
@@ -1580,6 +1675,7 @@ export const useWeddingStore = defineStore('wedding', () => {
     budget:    { label: 'budget',       get: () => budget.value,    apply: v => { budget.value = v; payments.value = []; saveB(); saveP() } },
     keuangan:  { label: 'transaksi keuangan', get: () => fund.value, apply: v => { fund.value = v; saveF() } },
     timeline:  { label: 'timeline',     get: () => timeline.value,  apply: v => { timeline.value = v; saveTL() } },
+    rundown:   { label: 'rundown',      get: () => rundown.value,   apply: v => { rundown.value = v; saveRundown() } },
   }
 
   function exportTab(tab) {
@@ -1629,23 +1725,26 @@ export const useWeddingStore = defineStore('wedding', () => {
   // _loadGuestsAndTimeline) biar resikonya kecil, sama seperti keputusan
   // Wave 1 dulu.
   async function _loadBudgetVendorsGifts(ownerId) {
-    const [{ data: b }, { data: p }, { data: f }, { data: v }, { data: g }] = await Promise.all([
+    const [{ data: b }, { data: p }, { data: f }, { data: v }, { data: g }, { data: rd }] = await Promise.all([
       supabase.from('budget_items').select('*').eq('owner_user_id', ownerId).order('id'),
       supabase.from('budget_payments').select('*').eq('owner_user_id', ownerId).order('id'),
       supabase.from('wedding_fund_transactions').select('*').eq('owner_user_id', ownerId).order('id'),
       supabase.from('vendors').select('*').eq('owner_user_id', ownerId).order('id'),
       supabase.from('wedding_gifts').select('*').eq('owner_user_id', ownerId).order('id'),
+      supabase.from('wedding_rundown').select('*').eq('owner_user_id', ownerId).order('id'),
     ])
     budget.value    = b || []
     payments.value  = p || []
     fund.value      = f || []
     vendors.value   = v || []
     gifts.value     = g || []
+    rundown.value   = rd || []
     _seedShadow('budget', budget.value)
     _seedShadow('payments', payments.value)
     _seedShadow('fund', fund.value)
     _seedShadow('vendors', vendors.value)
     _seedShadow('gifts', gifts.value)
+    _seedShadow('rundown', rundown.value)
 
     // dibayar itu cache turunan dari jumlah entri pembayaran lunas. Rekap
     // ulang saat load kalau ada yang meleset dari sinkronisasi lintas-device
@@ -1983,6 +2082,10 @@ export const useWeddingStore = defineStore('wedding', () => {
         filter: `owner_user_id=eq.${listenId}`,
       }, p => _applyRowChange('gifts', gifts, p))
       .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'wedding_rundown',
+        filter: `owner_user_id=eq.${listenId}`,
+      }, p => _applyRowChange('rundown', rundown, p))
+      .on('postgres_changes', {
         event: '*', schema: 'public', table: 'admin_groups',
         filter: `owner_user_id=eq.${listenId}`,
       }, p => _applyGroupChange('adminGroups', 'adminItems', admin, p))
@@ -2271,10 +2374,15 @@ export const useWeddingStore = defineStore('wedding', () => {
     // pasangan bisa terlewat (lihat refetchAll). Ada throttle 15 detik di
     // dalamnya biar nggak narik ulang tiap kali app dilirik sebentar.
     document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingSaves()
+        return
+      }
       if (document.visibilityState !== 'visible') return
       revalidateMembership()
       refetchAll()
     })
+    window.addEventListener('pagehide', () => { flushPendingSaves() })
     window.addEventListener('focus', () => {
       revalidateMembership()
       refetchAll()
@@ -2341,7 +2449,7 @@ export const useWeddingStore = defineStore('wedding', () => {
         _channel?.unsubscribe()
         guests.value = []; budget.value = []; payments.value = []; fund.value = []; vendors.value = []
         gifts.value = []; admin.value = []
-        checklist.value = []; timeline.value = []
+        checklist.value = []; timeline.value = []; rundown.value = []
         couple.value = { pria: '', wanita: '', tanggal: '', jamMulai: '', jamSelesai: '', tanggalLamaran: '', tanggalAkad: '', tanggalResepsi: '' }
         targetBudget.value = 0
         onboarded.value = false; beginOnboarding.value = false
@@ -2401,7 +2509,7 @@ export const useWeddingStore = defineStore('wedding', () => {
     quickAddTarget, quickAddNonce, requestQuickAdd,
     reminders, saveReminderSettings, markReminderNotified,
     // state
-    guests, budget, payments, fund, vendors, gifts, admin, checklist, timeline,
+    guests, budget, payments, fund, vendors, gifts, admin, checklist, timeline, rundown,
     activeTab, tabOrder, bFilter, vFilter, selectedMap,
     toastMsg, toastVisible,
     confirmShow, confirmTitle, confirmMessage, confirmOk, confirmCancel, confirmDanger,
@@ -2418,7 +2526,7 @@ export const useWeddingStore = defineStore('wedding', () => {
     saveG, saveB, saveP, saveF, saveV, saveA, saveCK, saveTL, saveTabOrder, saveSettings,
     // budget
     bStatus, bSisa, bSelisih, bDisplayPrice, budgetSelisihTotal, budgetEstimasiSetCount, budgetOrigin,
-    addBudgetItem, delBudget, removeBudgetEmptyItem,
+    addBudgetItem, addBudgetItems, delBudget, removeBudgetEmptyItem,
     // pembayaran (buku bayar)
     itemPayments, paidTotal, nextDue, addPayment, updatePayment, delPayment, togglePaymentPaid, payNextDue, recalcDibayar,
     // wedding fund
@@ -2434,6 +2542,8 @@ export const useWeddingStore = defineStore('wedding', () => {
     categoryIncludedBy, vendorIncludedByOther,
     // mahar & seserahan (gifts)
     addGift, delGift, removeEmptyGift, saveGifts,
+    // rundown
+    saveRundown, addRundownItem, delRundown, seedRundownTemplate,
     // admin
     delAdminGroup, addAdminGroup, addAdminItem,
     // checklist

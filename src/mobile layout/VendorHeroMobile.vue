@@ -9,8 +9,9 @@
 
     <div class="vhm-buckets">
       <button type="button" class="vhm-bucket" :class="{ on: activeStatus === 'semua' }" @click="select('semua')">Semua</button>
-      <button type="button" class="vhm-bucket" :class="{ on: activeStatus === 'dipakai' }" @click="select('dipakai')"><b>{{ statusBuckets.dipilih }}</b> Dipilih</button>
+      <button type="button" class="vhm-bucket" :class="{ on: activeStatus === 'dipakai' }" @click="select('dipakai')"><b>{{ statusBuckets.dipilih }}</b> Dipakai</button>
       <button type="button" class="vhm-bucket vhm-bucket-inc" :class="{ on: activeStatus === 'included' }" @click="select('included')"><b>{{ statusBuckets.included }}</b> Included</button>
+      <button type="button" class="vhm-bucket" :class="{ on: activeStatus === 'dipertimbangkan' }" @click="select('dipertimbangkan')"><b>{{ statusBuckets.dipertimbangkan }}</b> Dipertimbangkan</button>
       <button type="button" class="vhm-bucket vhm-bucket-muted" :class="{ on: activeStatus === 'batal' }" @click="select('batal')"><b>{{ statusBuckets.belum }}</b> Belum Dipilih</button>
     </div>
 
@@ -19,7 +20,7 @@
     <div class="vhm-budget">
       <div class="vhm-budget-lbl">💰 Budget Vendor</div>
       <div class="vhm-budget-val">Rp {{ grp(totalBiaya) }}</div>
-      <div class="vhm-budget-sub">{{ dipakaiCount }} vendor terpilih</div>
+      <div class="vhm-budget-sub">{{ dipakaiCount }} vendor dipakai</div>
     </div>
 
     <div v-if="nextCategories.length" class="vhm-next">

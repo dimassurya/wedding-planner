@@ -74,7 +74,7 @@
       <div v-if="isOpen(g.id) && !isSelecting" class="mg-panel" @click.stop>
         <!-- Label relasi versi panjang — di baris atas cuma versi singkat -->
         <div class="mg-panel-meta">
-          👥 {{ META[g.relasi]?.label || 'Lainnya' }} · Diundang ke {{ g.undangan || 'keduanya' }}
+          👥 {{ META[g.relasi]?.label || 'Lainnya' }} · Diundang ke {{ undanganLabel(g.undangan) }}
         </div>
 
         <div class="mg-panel-lbl">✨ Informasi Penting</div>
@@ -121,6 +121,13 @@ function toggleOpen(id) {
 // Informasi Penting — datanya dari kolom jsonb guests."informasiPenting"
 // (db/028). Baris lama belum punya field ini, makanya semua akses dijaga
 // optional chaining.
+function undanganLabel(u) {
+  if (!u || u === 'keduanya') return 'Akad & Resepsi'
+  if (u === 'akad') return 'Akad Nikah'
+  if (u === 'resepsi') return 'Resepsi'
+  return u
+}
+
 function infoChips(g) {
   const flags = g.informasiPenting?.flags || []
   return INFORMASI_PENTING_OPTIONS.filter(o => flags.includes(o.id))

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
+    "dev:landing": "vite --mode landing",
     "build": "vite build",
     "preview": "vite preview"
   },

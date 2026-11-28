@@ -3,7 +3,7 @@
     <div class="bs-stat-grid">
       <div class="stat a-rose">
         <div class="num">{{ fmt(totalOverdue) }}</div>
-        <div class="lbl">Terlambat &middot; {{ overdue.length }} termin</div>
+        <div class="lbl">Terlambat &middot; {{ overdue.length }} tagihan</div>
       </div>
       <div class="stat a-gold">
         <div class="num">{{ fmt(totalSoon) }}</div>
@@ -56,9 +56,9 @@
       </div>
     </div>
 
-    <!-- Termin tanpa tanggal -->
+    <!-- Jadwal bayar tanpa tanggal -->
     <div v-if="undated.length" class="bs-group">
-      <div class="bs-group-title bs-group-title-muted">Termin Tanpa Tanggal</div>
+      <div class="bs-group-title bs-group-title-muted">Belum Ada Tanggal Bayar</div>
       <div v-for="e in undated" :key="e.pay.id" class="bs-row bs-row-muted" @click="$emit('open', e.item.id)">
         <div class="bs-row-info">
           <div class="bs-row-name-line">

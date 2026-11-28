@@ -17,7 +17,7 @@
         </div>
         <div class="field"><label>Nominal</label>
           <div class="cur-wrap"><span class="cur-rp">Rp</span>
-            <input class="cur" :class="{ locked: isLinked }" type="text" inputmode="numeric" :readonly="isLinked" :value="grp(form.nominal)" @input="onNominal">
+            <input class="cur" :class="{ locked: isLinked }" type="text" inputmode="numeric" :readonly="isLinked" placeholder="0" :value="form.nominal ? grp(form.nominal) : ''" @input="onNominal">
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@ import { grp, num } from '../../utils/index'
 import { FUND_KATEGORI_MASUK, FUND_KATEGORI_KELUAR } from '../../data/constants'
 import { useFormDraft } from '../../composables/useFormDraft'
 
-const props = defineProps({ show: Boolean, txId: { default: null } })
+const props = defineProps({ show: Boolean, txId: { default: null }, preset: { type: Object, default: null } })
 const emit = defineEmits(['close'])
 const store = useWeddingStore()
 
@@ -70,11 +70,12 @@ const form = reactive({ tanggal: today(), jenis: 'masuk', kategori: '', nominal:
 
 function resetForm() {
   const t = tx.value
-  form.tanggal  = t?.tanggal  || today()
-  form.jenis    = t?.jenis    || 'masuk'
-  form.kategori = t?.kategori || ''
-  form.nominal  = t?.nominal  || 0
-  form.catatan  = t?.catatan  || ''
+  const p = !t ? props.preset : null
+  form.tanggal  = t?.tanggal  || p?.tanggal  || today()
+  form.jenis    = t?.jenis    || p?.jenis    || 'masuk'
+  form.kategori = t?.kategori || p?.kategori || ''
+  form.nominal  = t?.nominal  ?? p?.nominal  ?? 0
+  form.catatan  = t?.catatan  || p?.catatan  || ''
 }
 
 watch(() => props.show, open => { if (open) resetForm() })

@@ -6,9 +6,9 @@
 
     <div class="bpt-body">
       <div class="bpt-line1">
-        <input v-if="editable" class="bpt-title-input" type="text" :value="payment.note"
+        <input v-if="editable" class="bpt-title-input" type="text" :value="payment.note" :readonly="payment.paid"
           :placeholder="payment.paid ? 'cth: DP' : 'cth: DP, Pelunasan'" @input="onNote">
-        <span v-else class="bpt-title">{{ payment.note || 'Termin' }}</span>
+        <span v-else class="bpt-title">{{ payment.note || 'Cicilan / DP' }}</span>
       </div>
 
       <!-- Belum dibayar: cuma field rencana (tanggal jatuh tempo). "Dibayar
@@ -48,7 +48,7 @@
     <!-- Read-only (preview di tab Budget): nominal tetap sejajar, muat. -->
     <div v-if="!editable" class="bpt-amt">{{ fmt(payment.amount) }}</div>
 
-    <button v-if="editable" class="bpt-del" @click="onDelete" title="Hapus termin">
+    <button v-if="editable" class="bpt-del" @click="onDelete" title="Hapus jadwal bayar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
     </button>
 
@@ -59,9 +59,9 @@
     <div v-if="editable" class="bpt-actions">
       <label class="bpt-amt-edit">
         <span class="bpt-rp">Rp</span>
-        <input type="text" inputmode="numeric" :value="grp(payment.amount)" @input="onAmt" aria-label="Nominal termin">
+        <input type="text" inputmode="numeric" placeholder="0" :readonly="payment.paid" :value="payment.amount ? grp(payment.amount) : ''" @input="onAmt" aria-label="Nominal jadwal bayar">
       </label>
-      <button v-if="!payment.paid" class="bpt-pay" @click="onPaymentAction">Bayar</button>
+      <button v-if="!payment.paid" class="bpt-pay" :disabled="(payment.amount || 0) <= 0" :title="(payment.amount || 0) <= 0 ? 'Isi nominal dulu' : ''" @click="onPaymentAction">Bayar</button>
       <button v-else class="bpt-revert" @click="onPaymentAction">Batalkan</button>
     </div>
   </div>
@@ -117,8 +117,8 @@ const dateText = computed(() => {
 // buat ditampilkan.
 const sourceBadge = computed(() => {
   if (!props.payment.paid) return null
-  if (store.fundTxForPayment(props.payment.id)) return { label: '🔗 Wedding Fund', cls: 'src-fund' }
-  return { label: 'Dana luar', cls: 'src-external' }
+  if (store.fundTxForPayment(props.payment.id)) return { label: '🔗 Tabungan Nikah', cls: 'src-fund' }
+  return { label: 'Dana pribadi', cls: 'src-external' }
 })
 
 function onPaymentAction() {
@@ -273,8 +273,11 @@ function onDelete() { store.delPayment(props.payment.id) }
   flex: none; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 700;
   border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: .15s;
 }
-.bpt-pay { color: var(--plum); background: var(--gold-soft); border: 1px solid var(--gold); }
-.bpt-pay:hover { background: var(--gold); color: var(--ink); }
+.bpt-pay { color: #fff; background: var(--plum); border: 1px solid var(--plum); }
+.bpt-pay:hover:not(:disabled) { background: var(--wine); border-color: var(--wine); }
+.bpt-pay:disabled { opacity: .45; cursor: not-allowed; }
+.bpt-item.done .bpt-amt-edit input { background: var(--ivory); color: var(--muted); cursor: not-allowed; }
+.bpt-item.done .bpt-title-input { cursor: default; }
 .bpt-revert { color: var(--muted); background: transparent; border: 1px solid transparent; }
 .bpt-revert:hover { color: var(--rose); background: var(--rose-soft); }
 

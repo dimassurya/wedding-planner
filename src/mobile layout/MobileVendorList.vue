@@ -51,8 +51,8 @@
         <!-- Payment info -->
         <div v-if="payInfo(v)" class="mv-payblock">
           <div class="mv-pay-top">
-            <span :class="{ 'mv-lunas': payInfo(v).lunas }">{{ payInfo(v).lunas ? 'Lunas ✓' : 'sisa Rp ' + grp(payInfo(v).sisa) }}</span>
-            <span class="mv-pay-sub">dibayar Rp {{ grp(payInfo(v).dibayar) }} / Rp {{ grp(payInfo(v).total) }}</span>
+            <span :class="{ 'mv-lunas': payInfo(v).lunas }">{{ payInfo(v).lunas ? 'Lunas ✓' : 'Sisa Rp ' + grp(payInfo(v).sisa) }}</span>
+            <span class="mv-pay-sub">Dibayar Rp {{ grp(payInfo(v).dibayar) }} / Rp {{ grp(payInfo(v).total) }}</span>
           </div>
           <div class="mv-paybar"><span :style="{ width: payInfo(v).pct + '%' }"></span></div>
           <div v-if="payInfo(v).jatuhTempo" class="mv-due">⏰ Jatuh tempo {{ fmtDate(payInfo(v).jatuhTempo) }}</div>
@@ -229,8 +229,8 @@
             <div class="mv-checklist">
               <span v-if="v.jenisVenue">Jenis Venue: {{ v.jenisVenue }}</span>
               <span v-if="v.konsepVenue && v.konsepVenue.length">Konsep: {{ v.konsepVenue.join(', ') }}</span>
-              <span v-if="v.kapasitasMin || v.kapasitasMaks">Kapasitas: {{ v.kapasitasMin }} - {{ v.kapasitasMaks }} Orang</span>
-              <span v-if="v.jamMulai || v.jamSelesai">Durasi: {{ v.jamMulai }} - {{ v.jamSelesai }}</span>
+              <span v-if="venueCapText(v)">Kapasitas: {{ venueCapText(v) }}</span>
+              <span v-if="venueTimeText(v)">Durasi: {{ venueTimeText(v) }}</span>
               <span v-for="a in v.areaAcara" :key="a.nama">✓ {{ a.nama }}<template v-if="a.kapasitas"> — {{ a.kapasitas }} Orang</template></span>
             </div>
           </div>
@@ -320,6 +320,15 @@
             </div>
           </div>
 
+          <div v-if="v.jadwal && v.jadwal.length" class="mv-section">
+            <div class="mv-section-lbl">🗓 Jadwal Vendor</div>
+            <div class="mv-checklist">
+              <span v-for="(j, idx) in v.jadwal" :key="idx">
+                {{ j.status === 'selesai' ? '✓' : '○' }} {{ j.judul || j.jenis || 'Jadwal' }}<template v-if="j.tanggal"> — {{ fmtDate(j.tanggal) }}</template><template v-if="j.catatan"> ({{ j.catatan }})</template>
+              </span>
+            </div>
+          </div>
+
           <div v-if="v.deskripsi" class="mv-desc">{{ v.deskripsi }}</div>
           <div v-if="v.catatan" class="mv-desc">📝 {{ v.catatan }}</div>
         </div>
@@ -330,6 +339,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2m5.8 14.16c-.24.68-1.42 1.3-1.96 1.35-.5.05-1.14.07-1.84-.12-.42-.13-.97-.31-1.67-.61-2.94-1.27-4.86-4.23-5.01-4.43-.15-.2-1.2-1.59-1.2-3.03s.76-2.15 1.03-2.45c.27-.29.58-.37.78-.37.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.09.2-.14.32-.28.49-.14.17-.29.38-.42.51-.14.14-.28.29-.12.56.16.27.71 1.17 1.53 1.9 1.05.93 1.94 1.22 2.21 1.36.27.14.43.12.58-.07.15-.2.67-.78.85-1.05.18-.27.36-.22.61-.13.24.09 1.54.73 1.81.86.27.14.44.2.51.31.06.11.06.66-.18 1.34"/></svg>
             WA
           </button>
+          <button v-if="payInfo(v)" class="mv-act-btn edit" @click.stop="$emit('pay', v)">Bayar / DP</button>
           <button class="mv-act-btn edit" @click.stop="$emit('edit', v.id)">Edit</button>
           <button class="mv-act-btn del" @click.stop="store.delVendor(v.id)">Hapus</button>
         </div>
@@ -343,7 +353,7 @@
 import { ref, computed } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
 import { VENDOR_CATEGORIES, VENDOR_STATUS, VENDOR_STATUS_ORDER } from '../data/constants'
-import { grp, fmtDate, vendorPaxMultText } from '../utils/index'
+import { grp, fmtDate, vendorPaxMultText, venueCapText, venueTimeText } from '../utils/index'
 import { openWa } from './waLink'
 
 defineProps({
@@ -352,7 +362,7 @@ defineProps({
   emptyIcon: { type: String, default: '💍' },
   emptyCategoryLabel: { type: String, default: '' },
 })
-defineEmits(['edit', 'add', 'reset-filter'])
+defineEmits(['edit', 'add', 'pay', 'reset-filter'])
 
 const store = useWeddingStore()
 const expandedId = ref(null)

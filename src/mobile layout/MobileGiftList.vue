@@ -29,8 +29,9 @@
       </div>
 
       <div class="mg-meta">
-        <span class="mg-price">Rp {{ grp(g.hargaAktual || g.hargaEstimasi) }}</span>
-        <span v-if="g.tanggalPembelian" class="mg-meta-item">{{ fmtDate(g.tanggalPembelian) }}</span>
+        <span class="mg-price">Rp {{ grp(g.hargaAktual || g.hargaEstimasi) }}<span v-if="!g.hargaAktual && g.hargaEstimasi" style="font-size:11px;font-weight:500;color:var(--muted)"> (Estimasi)</span></span>
+        <span v-if="g.tanggalPembelian" class="mg-meta-item" title="Tanggal pembelian">🛒 {{ fmtDate(g.tanggalPembelian) }}</span>
+        <span v-if="g.tanggalPenyerahan" class="mg-meta-item" title="Tanggal penyerahan">🎁 {{ fmtDate(g.tanggalPenyerahan) }}</span>
         <span v-if="g.namaToko" class="mg-meta-item">{{ g.namaToko }}</span>
         <span v-if="g.includeInBudget" class="mg-linked" title="Masuk Budget">🔗</span>
       </div>

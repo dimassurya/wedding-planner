@@ -6,7 +6,7 @@
 
       <div class="field">
         <label>Nama Tamu</label>
-        <input ref="namaInput" v-model="form.nama" type="text" placeholder="cth: Tante Ririn &amp; Om Ferdi" autocomplete="off">
+        <input ref="namaInput" v-model="form.nama" type="text" placeholder="cth: Bpk. Hendra &amp; Ibu Dewi" autocomplete="off">
       </div>
 
       <div class="field">
@@ -50,7 +50,7 @@
 
       <div class="field">
         <label>Catatan <span class="lbl-opt">(opsional)</span></label>
-        <textarea v-model="form.catatan" rows="2" placeholder="Info bebas di luar yang sudah terstruktur di bawah..."></textarea>
+        <textarea v-model="form.catatan" rows="2" placeholder="cth: datang agak telat, bawa rombongan"></textarea>
       </div>
 
       <!-- ✨ Informasi Penting — accordion, progressive disclosure -->

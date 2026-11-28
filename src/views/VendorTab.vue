@@ -34,8 +34,8 @@
         <div class="vhm-overflow-wrap" ref="overflowWrapRef">
           <button type="button" class="vhm-overflow-btn" aria-label="Menu lainnya" @click="overflowOpen = !overflowOpen">⋮</button>
           <div v-if="overflowOpen" class="vhm-overflow-menu">
-            <button type="button" @click="overflowOpen = false; store.exportTab('vendor')">📤 Export</button>
-            <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Import</button>
+            <button type="button" @click="overflowOpen = false; store.exportTab('vendor')">📤 Backup Data (JSON)</button>
+            <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Pulihkan Data (JSON)</button>
             <button type="button" @click="overflowOpen = false; store.startTour(VENDOR_STEPS)">🧭 Panduan</button>
           </div>
         </div>
@@ -78,6 +78,7 @@
         :empty-category-label="catLabel(store.vFilter)"
         @edit="openEdit"
         @add="openAdd"
+        @pay="openPay"
         @reset-filter="resetFilters"
       />
 
@@ -98,34 +99,33 @@
           <span class="vh-progress-pct">{{ progressPct }}%</span>
         </div>
         <div class="vh-progressbar"><span :style="{ width: progressPct + '%' }"></span></div>
-        <div class="vh-progress-sub">{{ decidedCount }} dari {{ totalCategories }} kategori vendor sudah dipilih</div>
+        <div class="vh-progress-sub">{{ decidedCount }} dari {{ totalCategories }} kategori vendor sudah terpenuhi</div>
         <!-- Status Summary — sekaligus shortcut filter buat daftar vendor di
              bawah (lintas kategori kalau salah satu status dipilih). -->
         <div class="vh-buckets">
           <button type="button" class="vh-bucket" :class="{ active: heroStatusFilter === 'semua' }" @click="setHeroStatusFilter('semua')">Semua</button>
           <button type="button" class="vh-bucket" :class="{ active: heroStatusFilter === 'dipakai' }" @click="setHeroStatusFilter('dipakai')">
-            <span class="vh-bucket-ico">✓</span><b>{{ statusBuckets.dipilih }}</b> Dipilih
+            <span class="vh-bucket-ico">✓</span><b>{{ statusBuckets.dipilih }}</b> Dipakai
           </button>
           <button type="button" class="vh-bucket vh-bucket-inc" :class="{ active: heroStatusFilter === 'included' }" @click="setHeroStatusFilter('included')">
             <span class="vh-bucket-ico">🔗</span><b>{{ statusBuckets.included }}</b> Included
+          </button>
+          <button type="button" class="vh-bucket" :class="{ active: heroStatusFilter === 'dipertimbangkan' }" @click="setHeroStatusFilter('dipertimbangkan')">
+            <span class="vh-bucket-ico">⭐</span><b>{{ statusBuckets.dipertimbangkan }}</b> Dipertimbangkan
           </button>
           <button type="button" class="vh-bucket vh-bucket-muted" :class="{ active: heroStatusFilter === 'batal' }" @click="setHeroStatusFilter('batal')">
             <span class="vh-bucket-ico">○</span><b>{{ statusBuckets.belum }}</b> Belum Dipilih
           </button>
         </div>
 
-        <div v-if="nextCategories.length" class="vh-progress-next">
-          <span class="vh-progress-next-lbl">Berikutnya yang perlu dipilih</span>
-          <span class="vh-progress-next-val">{{ nextCategoriesPreview }}</span>
-        </div>
-        <div v-else class="vh-progress-next done">✓ Semua kategori vendor sudah punya pilihan</div>
+        <div v-if="!nextCategories.length" class="vh-progress-next done">✓ Semua kategori vendor sudah terpenuhi</div>
       </div>
 
       <div class="vh-side">
         <div class="vh-mini-card">
           <div class="vh-mini-lbl">💰 Budget Vendor</div>
           <div class="vh-mini-val">Rp {{ grp(totalBiaya) }}</div>
-          <div class="vh-mini-sub">{{ dipakaiList.length }} vendor terpilih</div>
+          <div class="vh-mini-sub">{{ dipakaiList.length }} vendor dipakai</div>
         </div>
         <div class="vh-mini-card">
           <div class="vh-mini-lbl">📌 Langkah Berikutnya</div>
@@ -196,11 +196,14 @@
         <option value="harga-rendah">Harga Terendah</option>
         <option value="harga-tinggi">Harga Tertinggi</option>
       </select>
-      <div class="tab-io">
-        <button class="icon-btn tio-btn" @click="store.exportTab('vendor')">Export</button>
-        <button class="icon-btn tio-btn" @click="importRef?.click()">Import</button>
+      <div class="vhm-overflow-wrap" ref="overflowWrapRef">
+        <button type="button" class="vhm-overflow-btn vh-overflow-btn" aria-label="Menu lainnya" @click="overflowOpen = !overflowOpen">⋮</button>
+        <div v-if="overflowOpen" class="vhm-overflow-menu">
+          <button type="button" @click="overflowOpen = false; store.exportTab('vendor')">📤 Backup Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Pulihkan Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; store.startTour(VENDOR_STEPS)">🧭 Panduan</button>
+        </div>
       </div>
-      <TourBtn :steps="VENDOR_STEPS" />
     </div>
 
     <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
@@ -420,8 +423,8 @@
               <div class="vt-checklist">
                 <span v-if="v.jenisVenue">Jenis Venue: {{ v.jenisVenue }}</span>
                 <span v-if="v.konsepVenue && v.konsepVenue.length">Konsep: {{ v.konsepVenue.join(', ') }}</span>
-                <span v-if="v.kapasitasMin || v.kapasitasMaks">Kapasitas: {{ v.kapasitasMin }} - {{ v.kapasitasMaks }} Orang</span>
-                <span v-if="v.jamMulai || v.jamSelesai">Durasi: {{ v.jamMulai }} - {{ v.jamSelesai }}</span>
+                <span v-if="venueCapText(v)">Kapasitas: {{ venueCapText(v) }}</span>
+                <span v-if="venueTimeText(v)">Durasi: {{ venueTimeText(v) }}</span>
                 <span v-for="a in v.areaAcara" :key="a.nama">✓ {{ a.nama }}<template v-if="a.kapasitas"> — {{ a.kapasitas }} Orang</template></span>
               </div>
             </div>
@@ -511,14 +514,23 @@
               </div>
             </div>
 
+            <div v-if="v.jadwal && v.jadwal.length" class="vt-section">
+              <div class="vt-section-lbl">🗓 Jadwal Vendor</div>
+              <div class="vt-checklist">
+                <span v-for="(j, idx) in v.jadwal" :key="idx">
+                  {{ j.status === 'selesai' ? '✓' : '○' }} {{ j.judul || j.jenis || 'Jadwal' }}<template v-if="j.tanggal"> — {{ fmtDate(j.tanggal) }}</template><template v-if="j.catatan"> ({{ j.catatan }})</template>
+                </span>
+              </div>
+            </div>
+
             <div v-if="v.deskripsi" class="vt-desc">{{ v.deskripsi }}</div>
             <div v-if="v.catatan" class="vt-note">📝 {{ v.catatan }}</div>
-            <div v-if="!v.pic && !v.hp && !v.website && !v.instagram && !v.email && !v.alamat && !(v.genreMusik && v.genreMusik.length) && !v.durasiTampil && !v.deskripsi && !v.catatan && !(v.includedVendors && v.includedVendors.length) && v.category !== 'musik' && v.category !== 'fotografer' && v.category !== 'mua' && v.category !== 'mc' && v.category !== 'souvenir' && v.category !== 'wo' && v.category !== 'venue' && v.category !== 'catering'" class="vt-empty-info">Belum ada info tambahan — lengkapi lewat tombol Edit.</div>
+            <div v-if="!v.pic && !v.hp && !v.website && !v.instagram && !v.email && !v.alamat && !(v.genreMusik && v.genreMusik.length) && !v.durasiTampil && !v.deskripsi && !v.catatan && !(v.jadwal && v.jadwal.length) && !(v.includedVendors && v.includedVendors.length) && v.category !== 'musik' && v.category !== 'fotografer' && v.category !== 'mua' && v.category !== 'mc' && v.category !== 'souvenir' && v.category !== 'wo' && v.category !== 'venue' && v.category !== 'catering'" class="vt-empty-info">Belum ada info tambahan — lengkapi lewat tombol Edit.</div>
 
             <div v-if="payInfo(v)" class="vt-payblock">
               <div class="vt-payblock-top">
-                <span>{{ payInfo(v).lunas ? 'Lunas ✓' : 'sisa Rp ' + grp(payInfo(v).sisa) }}</span>
-                <span class="vt-payblock-sub">dibayar Rp {{ grp(payInfo(v).dibayar) }} / Rp {{ grp(payInfo(v).total) }}</span>
+                <span>{{ payInfo(v).lunas ? 'Lunas ✓' : 'Sisa Rp ' + grp(payInfo(v).sisa) }}</span>
+                <span class="vt-payblock-sub">Dibayar Rp {{ grp(payInfo(v).dibayar) }} / Rp {{ grp(payInfo(v).total) }}</span>
               </div>
               <div class="vt-paybar"><span :style="{ width: payInfo(v).pct + '%' }"></span></div>
               <div v-if="payInfo(v).jatuhTempo" class="vt-due">⏰ Jatuh tempo {{ fmtDate(payInfo(v).jatuhTempo) }}</div>
@@ -526,7 +538,7 @@
 
             <div class="vt-actions">
               <button v-if="v.hp" class="vt-btn wa" @click="openWa(v)">WhatsApp</button>
-              <button v-if="payInfo(v)" class="vt-btn" @click="openPay(v)">Catat pembayaran</button>
+              <button v-if="payInfo(v)" class="vt-btn" @click="openPay(v)">Atur DP &amp; pembayaran</button>
               <button class="vt-btn" @click="openEdit(v.id)">Edit</button>
               <button class="vt-btn del" @click="delVendor(v)">Hapus</button>
             </div>
@@ -544,7 +556,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
 import { VENDOR_CATEGORIES, VENDOR_STATUS } from '../data/constants'
-import { grp, fmtDate, vendorPaxMultText } from '../utils/index'
+import { grp, fmtDate, vendorPaxMultText, venueCapText, venueTimeText } from '../utils/index'
 import { openWa } from '../mobile layout/waLink'
 import VendorModal from '../components/modals/VendorModal.vue'
 import BudgetDetailModal from '../components/modals/BudgetDetailModal.vue'
@@ -704,13 +716,14 @@ const categoryCount = id => store.vendors.filter(v => v.category === id).length
 // Dashboard 3-bucket: tiap kategori dihitung SATU kali — dipilih langsung,
 // included lewat vendor lain, atau belum ada dua-duanya.
 const statusBuckets = computed(() => {
-  let dipilih = 0, included = 0, belum = 0
+  let dipilih = 0, included = 0, dipertimbangkan = 0, belum = 0
   for (const c of VENDOR_CATEGORIES) {
     if (store.vendors.some(v => v.category === c.id && v.jadi)) dipilih++
     else if (store.categoryIncludedBy(c.id)) included++
+    else if (store.vendors.some(v => v.category === c.id && v.status === 'dipertimbangkan')) dipertimbangkan++
     else belum++
   }
-  return { dipilih, included, belum }
+  return { dipilih, included, dipertimbangkan, belum }
 })
 
 // Status Summary Hero — shortcut filter lintas kategori. 'semua' = kondisi
@@ -718,7 +731,7 @@ const statusBuckets = computed(() => {
 // bawah otomatis reset balik ke 'semua' (lihat watcher store.vFilter).
 const heroStatusFilter = ref('semua')
 function setHeroStatusFilter(key) { heroStatusFilter.value = heroStatusFilter.value === key ? 'semua' : key }
-const HERO_STATUS_LABEL = { dipakai: 'Dipilih', included: 'Included', batal: 'Belum Dipilih' }
+const HERO_STATUS_LABEL = { dipakai: 'Dipakai', included: 'Included', dipertimbangkan: 'Dipertimbangkan', batal: 'Belum Dipilih' }
 const heroStatusLabel = computed(() => HERO_STATUS_LABEL[heroStatusFilter.value] || '')
 watch(() => store.vFilter, () => { heroStatusFilter.value = 'semua' })
 
@@ -893,10 +906,12 @@ function onImport(e) {
 }
 .vhm-filter-btn.active { background: var(--gold-soft); border-color: var(--gold); }
 .vhm-overflow-btn { color: var(--muted); font-size: 20px; line-height: 1; }
+.vh-overflow-btn { width: 38px; height: 38px; font-size: 18px; }
+.vh-overflow-btn:hover { background: var(--rose-soft); border-color: var(--rose); color: var(--plum); }
 .vhm-overflow-wrap { position: relative; flex: none; }
 .vhm-overflow-menu {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
-  min-width: 170px;
+  min-width: 215px;
   background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
   box-shadow: 0 12px 28px rgba(36,8,8,.16);
   padding: 6px; display: flex; flex-direction: column; gap: 2px;
@@ -904,7 +919,9 @@ function onImport(e) {
 .vhm-overflow-menu button {
   text-align: left; padding: 11px 12px; border: none; background: none; border-radius: 9px;
   font-family: 'Jost', sans-serif; font-size: 13.5px; color: var(--cacao); cursor: pointer;
+  white-space: nowrap;
 }
+.vhm-overflow-menu button:hover,
 .vhm-overflow-menu button:active { background: var(--gold-soft); }
 
 .vhm-catrow {
@@ -988,17 +1005,17 @@ function onImport(e) {
 .vh-progress-next-val { color: var(--cacao); font-weight: 600; }
 .vh-progress-next.done { color: var(--plum); font-weight: 600; }
 
-.vh-buckets { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.vh-buckets { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .vh-bucket {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 34px; padding: 0 14px;
-  font-family: 'Jost', sans-serif; font-size: 12.5px; font-weight: 500; color: var(--cacao);
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 31px; padding: 0 11px;
+  font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; color: var(--cacao);
   background: var(--paper); border: 1.5px solid var(--line); border-radius: 100px;
   cursor: pointer;
   transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
 }
-.vh-bucket-ico { font-size: 12px; line-height: 1; }
-.vh-bucket b { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; color: var(--plum); }
+.vh-bucket-ico { font-size: 11.5px; line-height: 1; }
+.vh-bucket b { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700; color: var(--plum); }
 .vh-bucket:hover {
   background: var(--rose-soft); border-color: var(--rose);
   transform: translateY(-1px);

@@ -32,19 +32,11 @@
       </div>
     </div>
 
-    <!-- Mini card — info pendukung, sengaja kecil & sekunder dari Hero -->
+    <!-- Mini card — info nilai total saja (hindari duplikasi angka Hero) -->
     <div class="gh-mini-grid">
       <div class="gh-mini">
         <span class="gh-mini-ico">💰</span>
         <div><div class="gh-mini-val">{{ fmt(totalNilai) }}</div><div class="gh-mini-lbl">Total Nilai</div></div>
-      </div>
-      <div class="gh-mini">
-        <span class="gh-mini-ico">🛍</span>
-        <div><div class="gh-mini-val">{{ sudahDibeli }}</div><div class="gh-mini-lbl">Sudah Dibeli</div></div>
-      </div>
-      <div class="gh-mini">
-        <span class="gh-mini-ico">🎁</span>
-        <div><div class="gh-mini-val">{{ selesai }}</div><div class="gh-mini-lbl">Sudah Diserahkan</div></div>
       </div>
     </div>
 
@@ -61,12 +53,16 @@
       <button class="icon-btn solid" @click="addItem">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Tambah Item
       </button>
-      <div class="tab-io">
-        <button class="icon-btn tio-btn" @click="store.exportTab('gifts')">Export</button>
-        <button class="icon-btn tio-btn" @click="importRef?.click()">Import</button>
-        <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
+      <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
+      <div class="tab-overflow-wrap" ref="overflowWrapRef">
+        <button type="button" class="tab-overflow-btn" aria-label="Menu lainnya" @click="overflowOpen = !overflowOpen">⋮</button>
+        <div v-if="overflowOpen" class="tab-overflow-menu">
+          <button v-if="filteredRows.length" type="button" @click="overflowOpen = false; onExportPDF()">📄 Export PDF</button>
+          <button type="button" @click="overflowOpen = false; store.exportTab('gifts')">📤 Backup Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Pulihkan Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; store.startTour(GIFT_STEPS)">🧭 Panduan</button>
+        </div>
       </div>
-      <TourBtn :steps="GIFT_STEPS" />
     </div>
 
     <!-- Mobile: daftar kartu -->
@@ -104,7 +100,7 @@
           </div>
 
           <div class="g-meta">
-            <span class="g-price">Rp {{ grp(g.hargaAktual || g.hargaEstimasi) }}</span>
+            <span class="g-price">Rp {{ grp(g.hargaAktual || g.hargaEstimasi) }}<span v-if="!g.hargaAktual && g.hargaEstimasi" style="font-size:11px;font-weight:500;color:var(--muted)"> (Estimasi)</span></span>
             <span v-if="g.tanggalPembelian" class="g-meta-item" title="Tanggal pembelian">🛒 {{ fmtDate(g.tanggalPembelian) }}</span>
             <span v-if="g.tanggalPenyerahan" class="g-meta-item" title="Tanggal penyerahan">🎁 {{ fmtDate(g.tanggalPenyerahan) }}</span>
             <span v-if="g.namaToko" class="g-meta-item">{{ g.namaToko }}</span>
@@ -121,15 +117,21 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
-import { fmt, grp, fmtDate } from '../utils/index'
+import { fmt, grp, fmtDate, exportGiftsPDF } from '../utils/index'
 import { GIFT_STATUS_OPTIONS, GIFT_STATUS_BY_TYPE } from '../data/constants'
 import { useIsMobile } from '../mobile layout/useIsMobile'
 import MobileGiftList from '../mobile layout/MobileGiftList.vue'
 import GiftDetailModal from '../components/modals/GiftDetailModal.vue'
-import TourBtn from '../components/TourBtn.vue'
 import { useStickyThead } from '../composables/useStickyThead'
+
+const overflowOpen    = ref(false)
+const overflowWrapRef = ref(null)
+function onDocClick(e) { if (overflowOpen.value && !overflowWrapRef.value?.contains(e.target)) overflowOpen.value = false }
+function onDocKey(e) { if (e.key === 'Escape') overflowOpen.value = false }
+onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onDocKey) })
+onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onDocKey) })
 
 const store        = useWeddingStore()
 const importRef    = ref(null)
@@ -257,6 +259,11 @@ function toggleBudget(g) {
 function removeItem(g) {
   openMenuId.value = null
   store.delGift(g.id)
+}
+
+function onExportPDF() {
+  if (!filteredRows.value.length) return
+  exportGiftsPDF({ rows: filteredRows.value, couple: store.couple, statusMap: GIFT_STATUS_OPTIONS })
 }
 
 function onImport(e) {

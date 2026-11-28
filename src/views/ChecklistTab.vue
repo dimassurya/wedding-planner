@@ -3,6 +3,7 @@
     <!-- Hero — satu-satunya card besar, fokus ke progress checklist -->
     <div class="ch-hero">
       <div class="ch-hero-title">✅ Checklist Persiapan</div>
+      <div class="ch-hero-sub">Daftar tugas per kategori. Tugas yang diberi deadline otomatis masuk ke Timeline.</div>
 
       <div class="ch-hero-progress">
         <div class="ch-hero-bar"><div class="ch-hero-bar-fill" :style="{ width: pct + '%' }"></div></div>
@@ -32,36 +33,31 @@
       </div>
     </div>
 
-    <!-- Mini card — info pendukung, sengaja kecil & sekunder dari Hero -->
-    <div class="ch-mini-grid">
-      <div class="ch-mini">
-        <span class="ch-mini-ico">📋</span>
-        <div><div class="ch-mini-val">{{ total }}</div><div class="ch-mini-lbl">Total Tugas</div></div>
-      </div>
-      <div class="ch-mini">
-        <span class="ch-mini-ico">✅</span>
-        <div><div class="ch-mini-val">{{ done }}</div><div class="ch-mini-lbl">Sudah Selesai</div></div>
-      </div>
-      <div class="ch-mini">
-        <span class="ch-mini-ico">⏳</span>
-        <div><div class="ch-mini-val">{{ total - done }}</div><div class="ch-mini-lbl">Belum Selesai</div></div>
-      </div>
-      <div v-if="deadlineThisWeek > 0" class="ch-mini">
-        <span class="ch-mini-ico">📅</span>
-        <div><div class="ch-mini-val">{{ deadlineThisWeek }}</div><div class="ch-mini-lbl">Deadline Minggu Ini</div></div>
-      </div>
-    </div>
-
     <div class="controls">
+      <div class="ck-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+        <input v-model="searchQ" type="text" class="ck-search" placeholder="Cari tugas atau catatan...">
+        <button v-if="searchQ" type="button" class="ck-search-clr" @click="searchQ = ''" aria-label="Hapus pencarian">×</button>
+      </div>
+      <div class="chips">
+        <button class="fchip" :class="{ on: filterMode === 'all' }" @click="filterMode = 'all'">Semua</button>
+        <button class="fchip" :class="{ on: filterMode === 'todo' }" @click="filterMode = 'todo'">Belum Selesai</button>
+        <button class="fchip" :class="{ on: filterMode === 'done' }" @click="filterMode = 'done'">Selesai</button>
+        <button v-if="deadlineThisWeek > 0" class="fchip" :class="{ on: filterMode === 'week' }" @click="filterMode = 'week'">📅 Minggu Ini ({{ deadlineThisWeek }})</button>
+      </div>
       <button class="icon-btn solid" @click="openAddKategori">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Tambah Kategori
       </button>
-      <div class="tab-io">
-        <button class="icon-btn tio-btn" @click="store.exportTab('checklist')">Export</button>
-        <button class="icon-btn tio-btn" @click="importRef?.click()">Import</button>
-        <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
+      <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
+      <div class="tab-overflow-wrap" ref="overflowWrapRef">
+        <button type="button" class="tab-overflow-btn" aria-label="Menu lainnya" @click="overflowOpen = !overflowOpen">⋮</button>
+        <div v-if="overflowOpen" class="tab-overflow-menu">
+          <button v-if="filteredChecklist.length" type="button" @click="overflowOpen = false; onExportPDF()">📄 Export PDF</button>
+          <button type="button" @click="overflowOpen = false; store.exportTab('checklist')">📤 Backup Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Pulihkan Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; store.startTour(CHECKLIST_STEPS)">🧭 Panduan</button>
+        </div>
       </div>
-      <TourBtn :steps="CHECKLIST_STEPS" />
     </div>
 
     <div id="checklistBody">
@@ -72,9 +68,16 @@
         </div>
       </div>
 
+      <div v-else-if="!filteredChecklist.length" class="card">
+        <div class="empty">
+          <div class="big">Tidak ada tugas yang cocok</div>
+          <div>Coba ubah filter di atas untuk melihat daftar tugas lainnya.</div>
+        </div>
+      </div>
+
       <div v-else class="ck-grid" ref="ckGrid">
         <div
-          v-for="g in store.checklist"
+          v-for="g in filteredChecklist"
           :key="g.id"
           class="card ck-fase"
           :data-gid="g.id"
@@ -84,14 +87,14 @@
           @dragend="onDragEnd"
         >
           <div class="ck-fase-head">
-            <span class="ck-drag" title="Seret untuk pindah urutan" @mousedown="enableDrag($event, g)">
+            <span v-if="canDragReorder" class="ck-drag" title="Seret untuk pindah urutan" @mousedown="enableDrag($event, g)">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="2.1"/><circle cx="15" cy="5" r="2.1"/><circle cx="9" cy="12" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="9" cy="19" r="2.1"/><circle cx="15" cy="19" r="2.1"/></svg>
             </span>
             <span class="ck-kat-icon">{{ kategoriIcon(g.kategori) }}</span>
             <div class="ck-fase-label">
-              <input type="text" class="ck-fase-name" :value="g.kategori" placeholder="Nama kategori..." @input="e => { g.kategori = e.target.value; store.saveCK() }">
+              <input type="text" class="ck-fase-name" :value="g.kategori" placeholder="Nama kategori..." @input="e => onKategoriInput(g.id, e.target.value)">
             </div>
-            <span class="ck-badge">{{ g.items.filter(i => i.status).length }}/{{ g.items.length }}</span>
+            <span class="ck-badge">{{ g._doneCount ?? g.items.filter(i => i.status).length }}/{{ g._totalCount ?? g.items.length }}</span>
             <button class="icon-btn ck-collapse-btn" :class="{ open: !isCollapsed(g.id) }" @click="toggleCollapse(g.id)" title="Buka/tutup kategori">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
@@ -114,7 +117,8 @@
 
                   <input v-if="editingDeadlineIds.has(it.id)" class="ck-deadline-input" type="date" :value="it.deadline || ''" :data-id="it.id" @change="e => onDeadline(it, e.target.value)" @blur="stopEditDeadline(it.id)">
                   <div v-else-if="it.deadline" class="ck-deadline-line" :class="{ late: deadlineInfo(it).late }" @click="startEditDeadline(it.id)">
-                    📅 {{ deadlineInfo(it).text }}<span v-if="deadlineInfo(it).rel"> • {{ deadlineInfo(it).rel }}</span>
+                    <span>📅 {{ deadlineInfo(it).text }}<span v-if="deadlineInfo(it).rel"> • {{ deadlineInfo(it).rel }}</span></span>
+                    <button type="button" class="ck-deadline-clr" title="Hapus deadline" @click.stop="onDeadline(it, null)">×</button>
                   </div>
 
                   <div v-if="isEditingNote(it.id)" class="ck-note-edit">
@@ -123,8 +127,8 @@
                   <div v-else-if="hasNote(it)" class="ck-note-line" @click="startEditNote(it.id)">📝 {{ it.catatan }}</div>
 
                   <div v-if="showDeadlineAdd(it) || showNoteAdd(it)" class="ck-v-extra">
-                    <button v-if="showDeadlineAdd(it)" class="ck-add-mini" title="Tambah deadline" @click="startEditDeadline(it.id)">📅 Deadline</button>
-                    <button v-if="showNoteAdd(it)" class="ck-add-mini" title="Tambah catatan" @click="startEditNote(it.id)">📝 Catatan</button>
+                    <button v-if="showDeadlineAdd(it)" class="ck-add-mini" title="Tambah deadline" @click="startEditDeadline(it.id)">📅 + Deadline</button>
+                    <button v-if="showNoteAdd(it)" class="ck-add-mini" title="Tambah catatan" @click="startEditNote(it.id)">📝 + Catatan</button>
                   </div>
                 </div>
 
@@ -133,6 +137,7 @@
                 </button>
               </div>
             </div>
+            <button type="button" class="ck-add-row-btn" @click="addTugas(g)">＋ Tambah Tugas</button>
           </div>
         </div>
       </div>
@@ -164,12 +169,53 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
-import { daysLeft, fmtDate } from '../utils/index'
+import { daysLeft, fmtDate, exportChecklistPDF } from '../utils/index'
 import { CHECKLIST_KATEGORI_DEFAULTS, CHECKLIST_KATEGORI_FALLBACK_ICON } from '../data/constants'
 import SwitchToggle from '../components/SwitchToggle.vue'
-import TourBtn from '../components/TourBtn.vue'
+import { useIsMobile } from '../mobile layout/useIsMobile'
+
+const isMobile        = useIsMobile()
+const overflowOpen    = ref(false)
+const overflowWrapRef = ref(null)
+const filterMode      = ref('all')
+const searchQ         = ref('')
+const canDragReorder  = computed(() => filterMode.value === 'all' && !searchQ.value.trim() && !isMobile.value)
+
+const isItemMatch = it => {
+  if (filterMode.value === 'todo' && it.status) return false
+  if (filterMode.value === 'done' && !it.status) return false
+  if (filterMode.value === 'week') {
+    if (!it.deadline || it.status) return false
+    const d = daysLeft(it.deadline)
+    if (d === null || d < 0 || d > 7) return false
+  }
+  const q = searchQ.value.trim().toLowerCase()
+  if (q) {
+    const hay = `${it.tugas || ''} ${it.catatan || ''}`.toLowerCase()
+    if (!hay.includes(q)) return false
+  }
+  return true
+}
+const filteredChecklist = computed(() => {
+  const q = searchQ.value.trim().toLowerCase()
+  if (filterMode.value === 'all' && !q) return store.checklist
+  return store.checklist
+    .map(g => {
+      const doneCount = g.items.filter(i => i.status).length
+      const totalCount = g.items.length
+      if (q && (g.kategori || '').toLowerCase().includes(q) && filterMode.value === 'all') {
+        return { ...g, _doneCount: doneCount, _totalCount: totalCount }
+      }
+      return { ...g, _doneCount: doneCount, _totalCount: totalCount, items: g.items.filter(isItemMatch) }
+    })
+    .filter(g => g.items.length > 0)
+})
+function onDocClick(e) { if (overflowOpen.value && !overflowWrapRef.value?.contains(e.target)) overflowOpen.value = false }
+function onDocKey(e) { if (e.key === 'Escape') overflowOpen.value = false }
+onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onDocKey) })
+onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onDocKey) })
 
 const CHECKLIST_STEPS = [
   {
@@ -263,7 +309,17 @@ async function confirmAddKategori() {
   await store.addChecklistGroup(name)
 }
 
+function onKategoriInput(gid, val) {
+  const real = store.checklist.find(x => x.id === gid)
+  if (!real) return
+  real.kategori = val
+  store.saveCK()
+}
+
 async function addTugas(g) {
+  if (filterMode.value === 'done' || filterMode.value === 'week') filterMode.value = 'all'
+  if (searchQ.value.trim()) searchQ.value = ''
+  if (isCollapsed(g.id)) toggleCollapse(g.id)
   const row = await store.addChecklistItem(g.id)
   if (!row) return
   startEditTugas(row.id)
@@ -348,13 +404,15 @@ function onCatatan(it, val) {
 
 function onTugasBlur(g, it) {
   if (!it.tugas.trim()) {
-    g.items = g.items.filter(x => x.id !== it.id)
+    const real = store.checklist.find(x => x.id === g.id) || g
+    real.items = real.items.filter(x => x.id !== it.id)
     store.saveCK()
   }
 }
 
 function delTugas(g, it) {
-  g.items = g.items.filter(x => x.id !== it.id)
+  const real = store.checklist.find(x => x.id === g.id) || g
+  real.items = real.items.filter(x => x.id !== it.id)
   store.saveCK()
 }
 
@@ -414,6 +472,11 @@ document.addEventListener('mouseup', () => {
   }
 })
 
+function onExportPDF() {
+  if (!filteredChecklist.value.length) return
+  exportChecklistPDF({ groups: filteredChecklist.value, couple: store.couple })
+}
+
 function onImport(e) {
   const f = e.target.files[0]
   if (f) store.importTab('checklist', f)
@@ -437,7 +500,12 @@ function onImport(e) {
   font-size: 21px;
   font-weight: 600;
   color: var(--plum);
-  margin-bottom: 18px;
+  margin-bottom: 4px;
+}
+.ch-hero-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 16px;
 }
 .ch-hero-progress { margin-bottom: 18px; }
 .ch-hero-bar { height: 9px; background: var(--ivory); border-radius: 100px; overflow: hidden; margin-bottom: 8px; }
@@ -509,25 +577,55 @@ function onImport(e) {
 }
 .ck-add-cancel:hover { background: #fff; border-color: var(--muted); }
 
-/* ── Mini card — info pendukung, sengaja kecil & sekunder dari Hero ── */
-.ch-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.ch-mini {
+/* ── Search & tambah tugas di bawah kartu ── */
+.ck-search-wrap {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 13px 14px;
+  gap: 8px;
   background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 100px;
+  padding: 0 12px;
+  height: 36px;
+  min-width: 210px;
+  color: var(--muted);
 }
-.ch-mini-ico { flex: none; font-size: 19px; }
-.ch-mini-val { font-family: 'Jost', sans-serif; font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
-.ch-mini-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-top: 2px; }
+.ck-search-wrap:focus-within { border-color: var(--gold); }
+.ck-search {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+}
+.ck-search-clr {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.ck-add-row-btn {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-top: 1px dashed var(--line);
+  background: transparent;
+  color: var(--plum);
+  font-family: 'Jost', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s;
+}
+.ck-add-row-btn:hover { background: var(--ivory); }
 
 /* ── Kategori ── */
 .ck-kat-icon { flex: none; font-size: 17px; }
@@ -576,10 +674,6 @@ function onImport(e) {
   line-height: 1.4;
   color: var(--ink);
   cursor: text;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   word-break: break-word;
   padding: 2px 0;
 }
@@ -607,6 +701,23 @@ function onImport(e) {
   cursor: pointer;
   word-break: break-word;
 }
+.ck-deadline-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ck-deadline-clr {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: .7;
+}
+.ck-deadline-clr:hover { opacity: 1; color: var(--rose); background: var(--rose-soft); }
 .ck-deadline-line:hover, .ck-note-line:hover { color: var(--plum); }
 .ck-deadline-line.late { color: var(--rose); font-weight: 600; }
 .ck-row-v.done .ck-deadline-line { color: var(--muted); font-weight: 400; }

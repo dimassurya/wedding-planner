@@ -2,10 +2,8 @@
   <div class="login-page">
     <div class="login-card">
       <div class="login-brand">
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#B32E33" stroke="#B32E33" stroke-width="1" stroke-linejoin="round"/>
-        </svg>
-        <h1>Wedding Planner</h1>
+        <BrandLogo :size="48" />
+        <h1>Soulmate Planner</h1>
       </div>
       <p class="login-tagline">Rencanakan hari spesialmu dengan tenang — semua tersimpan aman.</p>
 
@@ -31,13 +29,18 @@
 <script setup>
 import { ref } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
+import BrandLogo from '../components/BrandLogo.vue'
 
 const store = useWeddingStore()
 const busy  = ref(false)
 
 async function handleLogin() {
   busy.value = true
-  await store.signInWithGoogle()
+  try {
+    await store.signInWithGoogle()
+  } finally {
+    busy.value = false
+  }
 }
 </script>
 

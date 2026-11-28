@@ -4,8 +4,8 @@
     <div class="tl-hero">
       <div class="tl-hero-head">
         <div>
-          <div class="tl-hero-title">❤️ Menuju Hari Pernikahan</div>
-          <div class="tl-hero-eyebrow">Progress menuju Hari H</div>
+          <div class="tl-hero-title">❤️ Timeline Menuju Hari H</div>
+          <div class="tl-hero-eyebrow">Kalender gabungan otomatis dari seluruh tab · ketuk item untuk buka sumbernya</div>
         </div>
         <TourBtn :steps="TIMELINE_STEPS" class="tl-hero-tour" />
       </div>
@@ -47,19 +47,19 @@
     <!-- ══ Perlu Perhatian ══ -->
     <div class="tl-sec-title">Perlu Perhatian</div>
     <div class="tl-focus">
-      <div class="tl-focus-card" :class="{ 'is-alert': lateItems.length }">
+      <div class="tl-focus-card" :class="{ 'is-alert': lateItems.length, 'is-clickable': lateItems.length }" @click="lateItems.length && (range = 'past')">
         <div class="tl-focus-top"><span class="tl-focus-ico">🔴</span> Terlambat</div>
         <div class="tl-focus-val">{{ lateItems.length }} Aktivitas</div>
         <div class="tl-focus-sub">{{ lateItems.length ? preview(lateItems) : 'Tidak ada yang terlewat' }}</div>
       </div>
 
-      <div class="tl-focus-card" :class="{ 'is-warn': weekItems.length }">
+      <div class="tl-focus-card" :class="{ 'is-warn': weekItems.length, 'is-clickable': weekItems.length }" @click="weekItems.length && (range = 'next')">
         <div class="tl-focus-top"><span class="tl-focus-ico">🟡</span> 7 Hari Ke Depan</div>
         <div class="tl-focus-val">{{ weekItems.length }} Aktivitas</div>
         <div class="tl-focus-sub">{{ weekItems.length ? preview(weekItems) : 'Minggu ini lowong' }}</div>
       </div>
 
-      <div class="tl-focus-card">
+      <div class="tl-focus-card" :class="{ 'is-clickable': !!nextPayment }" @click="nextPayment && (store.activeTab = 'budget')">
         <div class="tl-focus-top"><span class="tl-focus-ico">💰</span> Pembayaran Terdekat</div>
         <template v-if="nextPayment">
           <div class="tl-focus-val tl-focus-val-sm">{{ nextPayment.title }}</div>
@@ -74,11 +74,11 @@
       </div>
 
       <div class="tl-focus-card is-hh">
-        <div class="tl-focus-top"><span class="tl-focus-ico">❤️</span> Hari H</div>
-        <div class="tl-focus-val">
-          {{ daysToWedding === null ? '—' : daysToWedding > 0 ? daysToWedding + ' Hari Lagi' : daysToWedding === 0 ? 'Hari Ini' : Math.abs(daysToWedding) + ' Hari Lalu' }}
+        <div class="tl-focus-top"><span class="tl-focus-ico">❤️</span> Tanggal Hari H</div>
+        <div class="tl-focus-val tl-focus-val-sm">
+          {{ weddingDate ? fmtDate(weddingDate) : 'Belum diisi' }}
         </div>
-        <div class="tl-focus-sub">{{ weddingDate ? fmtDate(weddingDate) : 'Isi tanggal di tab Home' }}</div>
+        <div class="tl-focus-sub">{{ weddingDate ? 'Ubah di tab Home atau Profil' : 'Isi tanggal di tab Home atau Profil' }}</div>
       </div>
     </div>
 
@@ -89,8 +89,10 @@
       <button class="tl-link" @click="store.activeTab = 'checklist'">Checklist</button>,
       pembayaran di
       <button class="tl-link" @click="store.activeTab = 'budget'">Budget</button>,
-      atau jadwal di
-      <button class="tl-link" @click="store.activeTab = 'vendor'">Vendor</button> —
+      jadwal di
+      <button class="tl-link" @click="store.activeTab = 'vendor'">Vendor</button>,
+      atau tanggal pembelian/penyerahan di
+      <button class="tl-link" @click="store.activeTab = 'gifts'">Mahar &amp; Seserahan</button> —
       semuanya otomatis muncul di sini.
     </div>
 
@@ -161,6 +163,7 @@
             <div class="tl-right">
               <span v-if="e.amount" class="tl-amt">{{ fmt(e.amount) }}</span>
               <span class="tl-status" :class="'st-' + e.status.tone">{{ e.status.label }}</span>
+              <span v-if="e.goto" class="tl-goto" aria-hidden="true">›</span>
             </div>
           </component>
         </template>
@@ -593,6 +596,9 @@ function preview(list) {
 .tl-hh .tl-meta, .tl-hh .tl-detail { color: rgba(255,255,255,.7); }
 .tl-hh .tl-date { color: #fff; }
 .tl-hh-ico { margin-right: 7px; }
+.tl-goto { font-size: 16px; line-height: 1; color: var(--muted); }
+.tl-focus-card.is-clickable { cursor: pointer; transition: transform .15s, border-color .15s; }
+.tl-focus-card.is-clickable:hover { transform: translateY(-1px); border-color: var(--gold); }
 
 @media (max-width: 680px) {
   .tl-hero { padding: 20px 18px 16px; border-radius: 20px; }

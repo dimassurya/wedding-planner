@@ -2,10 +2,8 @@
   <div class="pay-page">
     <div class="pay-card">
       <div class="pay-brand">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#B32E33" stroke="#B32E33" stroke-width="1" stroke-linejoin="round"/>
-        </svg>
-        <span>Wedding Planner</span>
+        <BrandLogo :size="36" />
+        <span>Soulmate Planner</span>
       </div>
 
       <div v-if="store.user" class="pay-user">
@@ -26,7 +24,7 @@
         <ul class="pay-features">
           <li><Check/> Manajemen tamu & undangan</li>
           <li><Check/> Tracking budget & vendor lengkap</li>
-          <li><Check/> Seserahan, mahar, administrasi, checklist</li>
+          <li><Check/> Mahar &amp; seserahan, dokumen nikah, checklist</li>
           <li><Check/> Sync realtime antar device</li>
         </ul>
 
@@ -97,8 +95,9 @@ import { computed, ref, h } from 'vue'
 import QRCode from 'qrcode'
 import { useWeddingStore } from '../stores/wedding'
 import { fmt } from '../utils/index'
+import BrandLogo from '../components/BrandLogo.vue'
 
-const PRICE = 99000
+const PRICE = 59000
 
 const store  = useWeddingStore()
 const avatar = computed(() => store.user?.user_metadata?.avatar_url)

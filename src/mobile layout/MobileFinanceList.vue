@@ -2,7 +2,7 @@
   <div class="mf-wrap">
     <div v-if="!rows.length" class="mf-empty">
       <div class="mf-empty-big">Belum ada transaksi</div>
-      <div>Ketuk "+ Tambah Dana" untuk mulai mencatat.</div>
+      <div>{{ hasItems ? 'Tidak ada transaksi pada filter ini.' : 'Ketuk "Catat Transaksi" untuk mulai mencatat.' }}</div>
     </div>
 
     <button v-for="t in rows" :key="t.id" class="mf-item" @click="$emit('open', t.id)">
@@ -24,7 +24,10 @@
 <script setup>
 import { fmt, fmtDate, daysLeft } from '../utils/index'
 
-defineProps({ rows: { type: Array, default: () => [] } })
+defineProps({
+  rows: { type: Array, default: () => [] },
+  hasItems: { type: Boolean, default: false },
+})
 defineEmits(['open'])
 
 // Judul spesifik (catatan) jadi fokus, kategori jadi badge kecil — sama

@@ -68,14 +68,19 @@
         </div>
       </button>
 
-      <!-- Termin & Pembayaran (ringkas, read-only) — sama persis dengan versi web -->
+      <!-- Jadwal DP & Pembayaran (ringkas, read-only) -->
       <div v-if="isExpanded(b.id)" class="mb-termin-panel">
-        <div v-if="!store.itemPayments(b.id).length" class="mb-termin-empty">Belum ada termin pembayaran.</div>
+        <div v-if="b.estimasi > 0 || b.aktual > 0 || (b.catatan || '').trim()" class="mb-termin-meta">
+          <span v-if="b.estimasi > 0">Estimasi: <b>{{ fmt(b.estimasi) }}</b></span>
+          <span v-if="b.aktual > 0">Aktual: <b>{{ fmt(b.aktual) }}</b></span>
+          <span v-if="(b.catatan || '').trim()" class="mb-termin-note">📝 {{ b.catatan }}</span>
+        </div>
+        <div v-if="!store.itemPayments(b.id).length" class="mb-termin-empty">Belum ada jadwal DP atau cicilan.</div>
         <BudgetPaymentTimelineItem
           v-for="p in store.itemPayments(b.id)" :key="p.id"
           :payment="p" :editable="false"
         />
-        <button class="mb-termin-manage" @click="$emit('open', b.id)">Kelola pembayaran →</button>
+        <button class="mb-termin-manage" @click="$emit('open', b.id)">Atur DP &amp; pembayaran →</button>
       </div>
     </div>
   </div>
@@ -368,6 +373,18 @@ function dueInfo(b) {
   display: flex;
   flex-direction: column;
 }
+.mb-termin-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11.5px;
+  color: var(--cacao);
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+.mb-termin-meta b { color: var(--plum); font-weight: 600; }
+.mb-termin-note { color: var(--muted); font-style: italic; }
 .mb-termin-empty { font-size: var(--m-sub); color: var(--muted); font-style: italic; padding: 4px 0; }
 .mb-termin-manage {
   align-self: flex-start; margin-top: 6px; font-size: var(--m-sub); font-weight: 600;

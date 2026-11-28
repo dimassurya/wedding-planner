@@ -5,39 +5,44 @@
       <div class="sub">Rincian harga &amp; buku pembayaran</div>
 
       <div class="field"><label>Nama Item</label>
-        <input type="text" :value="item.item" placeholder="Nama item..." @input="onName($event)">
+        <input ref="nameEl" type="text" :value="item.item" placeholder="Nama item..." @input="onName($event)">
       </div>
 
       <div class="row2">
-        <div class="field"><label>Estimasi <span class="lbl-hint">rencana</span></label>
+        <div class="field"><label>Perkiraan <span class="lbl-hint">estimasi</span></label>
           <div class="cur-wrap"><span class="cur-rp">Rp</span>
-            <input class="cur" type="text" inputmode="numeric" :value="grp(item.estimasi)" @input="onItemCur($event, 'estimasi')">
+            <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="item.estimasi ? grp(item.estimasi) : ''" @input="onItemCur($event, 'estimasi')">
           </div>
         </div>
-        <div class="field"><label>Aktual <span class="lbl-hint">harga jadi</span></label>
+        <div class="field"><label>Harga Deal <span class="lbl-hint">final</span></label>
           <div class="cur-wrap"><span class="cur-rp">Rp</span>
-            <input class="cur" :class="{ locked: isManaged }" type="text" inputmode="numeric" :value="grp(item.aktual)" :readonly="isManaged" @input="onItemCur($event, 'aktual')">
+            <input class="cur" :class="{ locked: isManaged }" type="text" inputmode="numeric" placeholder="0" :value="item.aktual ? grp(item.aktual) : ''" :readonly="isManaged" @input="onItemCur($event, 'aktual')">
           </div>
-          <div v-if="isManaged" class="field-hint">{{ originTip }}</div>
+          <div v-if="isManaged" class="field-hint">
+            {{ originTip }}
+            <button type="button" class="field-jump" @click="goToSource">
+              {{ item.vendorId ? 'Buka di tab Vendor →' : 'Buka di tab Mahar & Seserahan →' }}
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Ringkasan -->
       <div class="mcalc">
-        <div class="ln"><span>Total tagihan</span><b>{{ fmt(item.aktual) }}</b></div>
+        <div class="ln"><span>Harga dipakai</span><b>{{ fmt(effectivePrice) }}</b></div>
         <div class="ln"><span>Sudah dibayar</span><b class="paid">{{ fmt(dibayar) }}</b></div>
-        <div class="ln big"><span>Sisa</span><b>{{ fmt(sisa) }}</b></div>
+        <div class="ln big"><span>Sisa tagihan</span><b>{{ fmt(sisa) }}</b></div>
         <div class="pbar"><span :style="{ width: pct + '%' }"></span></div>
       </div>
 
       <!-- Buku pembayaran -->
       <div class="pay-head">
-        <span class="pay-title">Termin &amp; Pembayaran</span>
+        <span class="pay-title">Jadwal DP &amp; Cicilan</span>
         <span v-if="pays.length" class="pay-count">{{ paidCount }}/{{ pays.length }} lunas</span>
       </div>
 
       <div v-if="!pays.length" class="pay-empty">
-        Belum ada termin. Tambah rencana pembayaran (mis. DP &amp; pelunasan) di bawah.
+        Belum ada jadwal bayar. Tambah rencana DP atau pelunasan di bawah.
       </div>
 
       <div class="pay-timeline">
@@ -59,10 +64,10 @@
       <div class="pay-add-row">
         <button class="pay-add" @click="addTermin">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
-          Tambah termin
+          Tambah DP / cicilan
         </button>
-        <button v-if="sisa > 0" class="pay-add ghost" @click="addSisaLunas" title="Tambah 1 termin sebesar sisa & tandai lunas">
-          Bayar sisa penuh
+        <button v-if="unallocatedSisa > 0" class="pay-add ghost" @click="addSisaLunas" title="Catat 1 pembayaran sebesar sisa & tandai lunas">
+          Bayar lunas sekarang
         </button>
       </div>
 
@@ -97,10 +102,10 @@
           <div class="payment-label">Sumber dana</div>
           <div class="payment-sources">
             <button class="payment-source" :class="{ selected: paymentSource === 'external' }" @click="paymentSource = 'external'">
-              <b>Dana luar</b><span>Saldo Wedding Fund tidak berubah</span>
+              <b>Dana Pribadi / Luar</b><span>Tidak memotong saldo Tabungan</span>
             </button>
             <button class="payment-source" :class="{ selected: paymentSource === 'fund' }" @click="paymentSource = 'fund'">
-              <b>Wedding Fund</b><span>Catat sebagai uang keluar</span>
+              <b>Tabungan Nikah</b><span>Potong dari saldo Tabungan</span>
             </button>
           </div>
 
@@ -115,14 +120,15 @@
 </template>
 
 <script setup>
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useWeddingStore } from '../../stores/wedding'
 import { grp, num, fmt } from '../../utils/index'
 import BudgetPaymentTimelineItem from '../BudgetPaymentTimelineItem.vue'
 
 const props = defineProps({ show: Boolean, itemId: { default: null } })
-defineEmits(['close'])
+const emit = defineEmits(['close'])
 const store = useWeddingStore()
+const nameEl = ref(null)
 const remarksEl = ref(null)
 const paymentToPay = ref(null)
 const paymentDate = ref('')
@@ -144,10 +150,30 @@ const pays = computed(() => item.value ? store.itemPayments(item.value.id) : [])
 const isManaged = computed(() => item.value ? !!store.budgetOrigin(item.value)?.managed : false)
 const originTip  = computed(() => item.value ? (store.budgetOrigin(item.value)?.tip || '') : '')
 
+const effectivePrice = computed(() => {
+  if (!item.value) return 0
+  return item.value.aktual > 0 ? item.value.aktual : (item.value.estimasi || 0)
+})
 const dibayar   = computed(() => item.value ? store.paidTotal(item.value.id) : 0)
-const sisa      = computed(() => Math.max((item.value?.aktual || 0) - dibayar.value, 0))
-const pct       = computed(() => item.value?.aktual ? Math.min(Math.round(dibayar.value / item.value.aktual * 100), 100) : 0)
+const sisa      = computed(() => Math.max(effectivePrice.value - dibayar.value, 0))
+const unallocatedSisa = computed(() => {
+  const scheduled = pays.value.reduce((s, p) => s + (p.amount || 0), 0)
+  return Math.max(effectivePrice.value - scheduled, 0)
+})
+const pct       = computed(() => effectivePrice.value ? Math.min(Math.round(dibayar.value / effectivePrice.value * 100), 100) : 0)
 const paidCount = computed(() => pays.value.filter(p => p.paid).length)
+
+function goToSource() {
+  if (!item.value) return
+  if (item.value.vendorId) {
+    const v = store.vendors.find(x => x.id === item.value.vendorId)
+    if (v?.category) store.vFilter = v.category
+    store.activeTab = 'vendor'
+  } else {
+    store.activeTab = 'gifts'
+  }
+  emit('close')
+}
 // Info vendor yang relevan buat konteks Budget ada di 2 kolom terpisah:
 // "deskripsi" (paket/harga/detail — yang paling sering diisi user) dan
 // "catatan" (remark tambahan, jarang dipakai). Gabungkan dua-duanya biar
@@ -182,7 +208,16 @@ watch(() => props.show, async open => {
   if (!open) return
   await nextTick()
   autoGrowRemarks()
+  if (!item.value?.item?.trim()) nameEl.value?.focus()
 })
+
+function onKeydown(e) {
+  if (e.key !== 'Escape' || !props.show) return
+  if (paymentToPay.value) { closePayment(); return }
+  emit('close')
+}
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 function onItemCur(e, field) {
   const len = e.target.value.length, start = e.target.selectionStart
@@ -251,7 +286,7 @@ function addTermin() {
   // ngedit manual tiap kali padahal ini area yang harusnya otomatis.
   const b = item.value
   const allocated = pays.value.reduce((s, p) => s + (p.amount || 0), 0)
-  const remainder = Math.max((b.aktual || 0) - allocated, 0)
+  const remainder = Math.max(effectivePrice.value - allocated, 0)
   store.addPayment(b.id, { amount: remainder })
 }
 
@@ -264,7 +299,13 @@ function addSisaLunas() {
 <style scoped>
 .lbl-hint { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 11px; }
 .cur.locked { background: var(--ivory); color: var(--muted); cursor: not-allowed; }
-.field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+.field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+.field-jump {
+  display: inline-block; margin-left: 4px; padding: 0;
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 11px; font-weight: 600; color: var(--plum);
+}
+.field-jump:hover { text-decoration: underline; }
 .vendor-note { min-height: 18px; padding: 9px 10px; border-radius: 8px; background: var(--ivory); color: var(--muted); font-size: 12px; line-height: 1.45; white-space: pre-wrap; }
 .remarks-auto { min-height: 64px; max-height: 300px; overflow-y: auto; resize: none; }
 .mcalc .ln b.paid { color: var(--green); }

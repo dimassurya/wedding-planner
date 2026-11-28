@@ -9,29 +9,25 @@
         <div class="bh-hero-bar"><div class="bh-hero-fill" :style="{ width: pctPaid + '%' }"></div></div>
         <div class="bh-hero-pct-row">
           <span class="bh-hero-pct">{{ pctPaid }}%</span>
-          <span class="bh-hero-pct-lbl">terbayar{{ tAkt > 0 ? ' dari ' + fmt(tAkt) : '' }}</span>
+          <span class="bh-hero-pct-lbl">terbayar{{ tTotalBiaya > 0 ? ' dari ' + fmt(tTotalBiaya) : '' }}</span>
         </div>
       </div>
 
       <div class="bh-hero-stats">
         <div class="bh-hero-stat">
-          <div class="bh-hero-stat-val">{{ fmt(tEst) }}</div>
-          <div class="bh-hero-stat-lbl">Estimasi</div>
-          <div v-if="tEstSet > 0" class="bh-selisih" :class="tSelisih >= 0 ? 'hemat' : 'lebih'">
-            {{ tSelisih >= 0 ? 'Hemat ' + fmt(tSelisih) : 'Lebih ' + fmt(-tSelisih) }}
+          <div class="bh-hero-stat-val">{{ fmt(tTotalBiaya) }}</div>
+          <div class="bh-hero-stat-lbl">Total Biaya</div>
+          <div v-if="targetDelta" class="bh-selisih" :class="targetDelta.cls">
+            {{ targetDelta.label }}
           </div>
         </div>
         <div class="bh-hero-stat">
-          <div class="bh-hero-stat-val">{{ fmt(tAkt) }}</div>
-          <div class="bh-hero-stat-lbl">Aktual</div>
-        </div>
-        <div class="bh-hero-stat">
           <div class="bh-hero-stat-val">{{ fmt(tDib) }}</div>
-          <div class="bh-hero-stat-lbl">Dibayar</div>
+          <div class="bh-hero-stat-lbl">Sudah Dibayar</div>
         </div>
         <div class="bh-hero-stat">
-          <div class="bh-hero-stat-val" :class="{ rose: tSis > 0 }">{{ fmt(tSis) }}</div>
-          <div class="bh-hero-stat-lbl">Belum Dibayar</div>
+          <div class="bh-hero-stat-val" :class="{ rose: tSisaTagihan > 0 }">{{ fmt(tSisaTagihan) }}</div>
+          <div class="bh-hero-stat-lbl">Sisa Tagihan</div>
         </div>
       </div>
 
@@ -41,24 +37,34 @@
     </div>
 
     <!-- Controls -->
-    <div class="controls">
-      <div class="chips view-switch">
-        <button class="fchip" :class="{ on: view === 'table' }" @click="view = 'table'">📋 Tabel</button>
-        <button class="fchip" :class="{ on: view === 'jadwal' }" @click="view = 'jadwal'">📅 Jadwal</button>
+    <div class="b-controls">
+      <div class="b-bar-top">
+        <div class="chips view-switch">
+          <button class="fchip" :class="{ on: view === 'table' }" @click="view = 'table'">📋 Tabel</button>
+          <button class="fchip" :class="{ on: view === 'jadwal' }" @click="view = 'jadwal'">📅 Jadwal</button>
+        </div>
+
+        <div class="b-bar-actions">
+          <button class="icon-btn solid" @click="addItem">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Tambah Item
+          </button>
+          <button class="icon-btn" @click="openIdeas">✨ Ide Pos</button>
+          <div class="b-overflow-wrap" ref="overflowWrapRef">
+            <button type="button" class="icon-btn b-overflow-btn" aria-label="Menu lainnya" @click="overflowOpen = !overflowOpen">⋮</button>
+            <div v-if="overflowOpen" class="b-overflow-menu">
+              <button type="button" @click="overflowOpen = false; store.exportBudgetCSV()">📊 Unduh Excel (CSV)</button>
+              <button type="button" @click="overflowOpen = false; store.exportTab('budget')">📤 Backup Data (JSON)</button>
+              <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Pulihkan Data (JSON)</button>
+              <button type="button" @click="overflowOpen = false; store.startTour(BUDGET_STEPS)">🧭 Panduan</button>
+            </div>
+          </div>
+          <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
+        </div>
       </div>
-      <div v-if="view === 'table'" id="bChips" class="chips">
+
+      <div v-if="view === 'table'" id="bChips" class="chips b-bar-filters">
         <button v-for="chip in CHIPS" :key="chip.f" class="fchip" :class="{ on: store.bFilter === chip.f }" @click="store.bFilter = chip.f">{{ chip.label }}</button>
       </div>
-      <button class="icon-btn solid" @click="addItem">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Tambah Item
-      </button>
-      <button class="icon-btn" @click="store.exportBudgetCSV()">Ekspor CSV</button>
-      <div class="tab-io">
-        <button class="icon-btn tio-btn" @click="store.exportTab('budget')">Export</button>
-        <button class="icon-btn tio-btn" @click="importRef?.click()">Import</button>
-        <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
-      </div>
-      <TourBtn :steps="BUDGET_STEPS" />
     </div>
 
     <!-- Jadwal pembayaran -->
@@ -67,15 +73,14 @@
     <template v-else>
     <!-- Guide card (web saja) -->
     <div v-if="!isMobile" class="card b-guide">
-      <div class="b-guide-title">Panduan kolom</div>
+      <div class="b-guide-title">Panduan ringkas</div>
       <dl class="b-guide-list">
-        <div><dt>Estimasi</dt><dd>anggaran rencana</dd></div>
-        <div><dt>Aktual</dt><dd>harga jadi / nyata</dd></div>
-        <div><dt>Dibayar</dt><dd>total termin yang sudah lunas</dd></div>
-        <div><dt>Belum Dibayar</dt><dd>sisa tagihan (Aktual − Dibayar)</dd></div>
+        <div><dt>Harga</dt><dd>pakai harga deal (atau estimasi jika belum deal)</dd></div>
+        <div><dt>Pembayaran</dt><dd>total termin/DP yang sudah lunas</dd></div>
+        <div><dt>Sisa Tagihan</dt><dd>otomatis dihitung (Harga − Sudah Dibayar)</dd></div>
       </dl>
       <div class="b-guide-foot">
-        Klik kolom Dibayar atau ikon <svg style="vertical-align:middle" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> untuk buka buku pembayaran — catat termin, tanggal, & siapa yang bayar.
+        Klik kolom Harga atau ikon <svg style="vertical-align:middle" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> untuk buka buku pembayaran — catat DP, cicilan, & jatuh tempo.
       </div>
     </div>
 
@@ -141,40 +146,83 @@
         </div>
       </div>
       <div v-if="expandedIds.has(b.id)" class="b-termin-panel">
-        <div v-if="!store.itemPayments(b.id).length" class="b-termin-empty">Belum ada termin pembayaran.</div>
+        <div v-if="b.estimasi > 0 || b.aktual > 0 || (b.catatan || '').trim()" class="b-termin-meta">
+          <span v-if="b.estimasi > 0">Estimasi: <b>{{ fmt(b.estimasi) }}</b></span>
+          <span v-if="b.aktual > 0">Aktual: <b>{{ fmt(b.aktual) }}</b></span>
+          <span v-if="(b.catatan || '').trim()" class="b-termin-note">📝 {{ b.catatan }}</span>
+        </div>
+        <div v-if="!store.itemPayments(b.id).length" class="b-termin-empty">Belum ada jadwal DP atau cicilan.</div>
         <BudgetPaymentTimelineItem
           v-for="p in store.itemPayments(b.id)" :key="p.id"
           :payment="p" :editable="false"
         />
-        <button class="b-termin-manage" @click="openDetail(b.id)">Kelola pembayaran →</button>
+        <button class="b-termin-manage" @click="openDetail(b.id)">Atur DP &amp; pembayaran →</button>
       </div>
       </template>
 
       <!-- Footer totals -->
       <div v-if="visRows.length" class="b-foot">
         <div class="b-foot-lbl">Total</div>
-        <div class="r">{{ fmt(tAkt) }}</div>
-        <div class="b-foot-progress">{{ fmt(tDib) }} dari {{ fmt(tAkt) }}</div>
-        <div class="r">{{ fmt(tSis) }}</div>
+        <div class="r">{{ fmt(tTotalBiaya) }}</div>
+        <div class="b-foot-progress">{{ fmt(tDib) }} dari {{ fmt(tTotalBiaya) }}</div>
+        <div class="r">{{ fmt(tSisaTagihan) }}</div>
       </div>
       </div>
     </div>
     </template>
 
     <BudgetDetailModal :show="detailShow" :item-id="detailId" @close="onDetailClose" />
+
+    <!-- Modal Pilih Ide Pos Budget -->
+    <Teleport to="body">
+      <div v-if="ideaShow" class="bi-backdrop" @click.self="ideaShow = false">
+        <div class="bi-modal" role="dialog" aria-modal="true" aria-label="Pilih Ide Pos Budget">
+          <div class="bi-head">
+            <div>
+              <h3>✨ Pilih Ide Pos Budget</h3>
+              <p>Centang pos yang kamu butuhkan saja — pos dari Vendor &amp; Mahar/Seserahan otomatis masuk sendiri.</p>
+            </div>
+            <button type="button" class="bi-close" @click="ideaShow = false" aria-label="Tutup">×</button>
+          </div>
+          <div class="bi-grid">
+            <button
+              v-for="name in BUDGET_IDEAS"
+              :key="name"
+              type="button"
+              class="bi-item"
+              :class="{ added: existingBudgetNames.has(name.toLowerCase()), picked: ideaSelected.has(name) }"
+              :disabled="existingBudgetNames.has(name.toLowerCase())"
+              @click="toggleIdea(name)"
+            >
+              <span class="bi-chk">
+                <template v-if="existingBudgetNames.has(name.toLowerCase()) || ideaSelected.has(name)">✓</template>
+              </span>
+              <span class="bi-lbl">{{ name }}</span>
+              <span v-if="existingBudgetNames.has(name.toLowerCase())" class="bi-tag">Sudah ada</span>
+            </button>
+          </div>
+          <div class="bi-foot">
+            <button type="button" class="icon-btn" @click="ideaShow = false">Batal</button>
+            <button type="button" class="icon-btn solid" :disabled="!ideaSelected.size || ideaBusy" @click="applyIdeas">
+              {{ ideaBusy ? 'Menambahkan…' : `Tambahkan (${ideaSelected.size})` }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, nextTick, watch } from 'vue'
+import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
+import { BUDGET_SEED } from '../data/constants'
 import { fmt, fmtDate, daysLeft } from '../utils/index'
 import BudgetDetailModal from '../components/modals/BudgetDetailModal.vue'
 import BudgetSchedule from '../components/BudgetSchedule.vue'
 import BudgetPaymentTimelineItem from '../components/BudgetPaymentTimelineItem.vue'
 import { useIsMobile } from '../mobile layout/useIsMobile'
 import MobileBudgetList from '../mobile layout/MobileBudgetList.vue'
-import TourBtn from '../components/TourBtn.vue'
 
 const store       = useWeddingStore()
 const importRef   = ref(null)
@@ -185,6 +233,16 @@ const isMobile    = useIsMobile()
 const detailIsNew = ref(false)
 const view        = ref('table')
 const expandedIds = ref(new Set())
+const overflowOpen    = ref(false)
+const overflowWrapRef = ref(null)
+
+function onDocClick(e) {
+  if (overflowOpen.value && !overflowWrapRef.value?.contains(e.target)) {
+    overflowOpen.value = false
+  }
+}
+onMounted(() => document.addEventListener('click', onDocClick))
+onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 // Quick Add FAB (mobile) memicu ini lewat nonce, tanpa mengubah tombol "Tambah" lama
 watch(() => store.quickAddNonce, () => {
@@ -196,7 +254,7 @@ const BUDGET_STEPS = computed(() => [
     selector: '#panel-budget .bh-hero',
     icon: '💰',
     title: 'Ringkasan Anggaran',
-    desc: 'Progress pembayaran plus empat angka utama: Estimasi (rencana awal), Aktual (harga nyata), Dibayar (uang yang sudah keluar), dan Belum Dibayar (sisa tagihan). Baris insight di bawahnya menunjukkan pembayaran yang paling dekat.',
+    desc: 'Progress pembayaran plus tiga angka utama: Total Biaya (pakai Harga Deal atau Perkiraan), Sudah Dibayar, dan Sisa Tagihan. Baris insight di bawahnya menunjukkan jadwal bayar terdekat.',
   },
   {
     selector: '#panel-budget #bChips',
@@ -208,39 +266,39 @@ const BUDGET_STEPS = computed(() => [
     selector: '#panel-budget .controls button.icon-btn.solid',
     icon: '➕',
     title: 'Tambah Item',
-    desc: 'Tambahkan pos pengeluaran baru secara manual. Isi nama, estimasi anggaran, harga aktual, dan jumlah yang sudah dibayar.',
+    desc: 'Tambahkan pos pengeluaran baru secara manual. Isi nama, perkiraan atau harga deal, lalu atur jadwal DP & cicilannya.',
   },
   {
     selector: '#panel-budget .b-guide',
     icon: '📖',
-    title: 'Panduan Kolom',
-    desc: 'Penjelasan singkat tiap kolom — Estimasi: anggaran yang direncanakan. Aktual: harga nyata setelah deal. Dibayar: uang yang sudah benar-benar keluar. Belum Dibayar: sisa tagihan (Aktual − Dibayar), dihitung otomatis.',
+    title: 'Panduan Ringkas',
+    desc: 'Penjelasan singkat tiap kolom — Harga: pakai Harga Deal atau Perkiraan jika belum deal. Pembayaran: total DP/cicilan yang sudah lunas. Sisa Tagihan dihitung otomatis.',
   },
   {
     selector: isMobile.value ? '.mb-card' : '.b-row',
     icon: '📋',
     title: isMobile.value ? 'Kartu Item' : 'Baris Item',
     desc: isMobile.value
-      ? 'Setiap kartu menampilkan nama, status, harga aktual, sisa tagihan, dan jatuh tempo. Ketuk untuk buka detail lengkap dan edit semua kolom.'
-      : 'Edit nama langsung di baris. Klik kolom Harga atau Pembayaran untuk buka detail & catat termin. Panah di kanan bisa dibuka buat mengintip daftar termin tanpa buka detail penuh.',
+      ? 'Setiap kartu menampilkan nama, status, harga, sisa tagihan, dan jatuh tempo. Ketuk untuk buka detail lengkap dan edit semua kolom.'
+      : 'Edit nama langsung di baris. Klik kolom Harga atau Pembayaran untuk buka detail & catat DP/cicilan. Panah di kanan bisa dibuka buat mengintip jadwal bayar.',
   },
   {
     selector: isMobile.value ? '.mb-origin' : '.b-origin',
     icon: '🔖',
     title: 'Label Asal Item',
-    desc: 'Badge kecil yang menandai dari mana item ini berasal — template bawaan, dari tab Vendor, atau dari tab Mahar & Seserahan. Item dari tab lain dikelola di sumber asalnya dan tidak bisa dihapus langsung dari sini.',
+    desc: 'Badge kecil yang menandai dari mana item ini berasal — dari tab Vendor, dari tab Mahar & Seserahan, atau pos manual. Item dari tab lain dikelola di sumber asalnya.',
   },
   {
     selector: isMobile.value ? '.mb-status' : '.b-progress',
     icon: '💳',
     title: 'Progress Pembayaran',
-    desc: 'Bar bersegmen menunjukkan tiap termin — hijau (lunas), kuning (akan datang), merah (telat). Dihitung otomatis dari buku pembayaran, tidak perlu diset manual.',
+    desc: 'Bar bersegmen menunjukkan tiap jadwal bayar — hijau (lunas), kuning (akan datang), merah (telat). Dihitung otomatis dari catatan pembayaran.',
   },
   {
     selector: '.b-actions .act',
     icon: 'ℹ️',
-    title: 'Buku Pembayaran',
-    desc: 'Klik ikon ini untuk membuka detail item — catat termin pembayaran (DP, cicilan, pelunasan), tanggal, siapa yang bayar, dan tandai lunas satu per satu. Kolom Dibayar terisi otomatis dari sini.',
+    title: 'Catatan Pembayaran',
+    desc: 'Klik ikon ini untuk membuka detail item — catat DP, cicilan, pelunasan, tanggal, siapa yang bayar, dan tandai lunas satu per satu.',
   },
 ])
 
@@ -290,7 +348,7 @@ function dueBadge(b) {
   if ((b.aktual || 0) <= 0) return null
   if (store.bSisa(b) <= 0) return { label: 'Lunas', cls: 'due-paid' }
   const due = store.nextDue(b.id)
-  if (!due) return { label: 'Belum ada termin', cls: 'due-none' }
+  if (!due) return { label: 'Belum dijadwalkan', cls: 'due-none' }
   const d = daysLeft(due)
   if (d < 0) return { label: `Telat ${-d} hari`, cls: 'due-overdue' }
   if (d === 0) return { label: 'Hari ini', cls: 'due-soon' }
@@ -304,13 +362,22 @@ function toggleExpand(id) {
   expandedIds.value = s
 }
 
-const tEst    = computed(() => store.budget.reduce((s, b) => s + (b.estimasi || 0), 0))
-const tEstSet = computed(() => store.budgetEstimasiSetCount)
-const tSelisih = computed(() => store.budgetSelisihTotal)
 const tAkt = computed(() => store.budget.reduce((s, b) => s + (b.aktual || 0), 0))
 const tDib = computed(() => store.budget.reduce((s, b) => s + (b.dibayar || 0), 0))
 const tSis = computed(() => store.budget.reduce((s, b) => s + store.bSisa(b), 0))
-const pctPaid = computed(() => tAkt.value ? Math.round(tDib.value / tAkt.value * 100) : 0)
+const tTotalBiaya = computed(() =>
+  store.budget.reduce((s, b) => s + (b.aktual > 0 ? b.aktual : (b.estimasi || 0)), 0)
+)
+const tSisaTagihan = computed(() => Math.max(0, tTotalBiaya.value - tDib.value))
+const pctPaid = computed(() => tTotalBiaya.value ? Math.round(tDib.value / tTotalBiaya.value * 100) : 0)
+const targetDelta = computed(() => {
+  const tgt = store.targetBudget || 0
+  if (!tgt || !tTotalBiaya.value) return null
+  const diff = tgt - tTotalBiaya.value
+  return diff >= 0
+    ? { label: `Target ${fmt(tgt)} · Hemat ${fmt(diff)}`, cls: 'hemat' }
+    : { label: `Target ${fmt(tgt)} · Lebih ${fmt(-diff)}`, cls: 'lebih' }
+})
 
 // ── Insight hero: kondisi pembayaran yang paling butuh perhatian ──────
 const overdueCount = computed(() =>
@@ -329,7 +396,7 @@ const nearestDue = computed(() => {
 
 const heroInsight = computed(() => {
   if (overdueCount.value > 0) {
-    return { icon: '🔴', tone: 'bad', text: `${overdueCount.value} termin pembayaran lewat jatuh tempo — buka tampilan Jadwal untuk melihat yang mana.` }
+    return { icon: '🔴', tone: 'bad', text: `${overdueCount.value} pembayaran melewati jatuh tempo — cek tampilan Jadwal untuk melihat rinciannya.` }
   }
   if (tAkt.value > 0 && tSis.value <= 0) {
     return { icon: '🎉', tone: 'good', text: 'Semua tagihan sudah lunas. Kerja bagus!' }
@@ -343,7 +410,7 @@ const heroInsight = computed(() => {
     }
   }
   if (tSis.value > 0) {
-    return { icon: '🗓️', tone: 'info', text: `Masih ada ${fmt(tSis.value)} tagihan tanpa termin terjadwal — atur lewat detail item biar muncul di Timeline.` }
+    return { icon: '🗓️', tone: 'info', text: `Masih ada ${fmt(tSis.value)} yang belum diatur tanggal bayarnya — ketuk item untuk jadwalkan DP atau pelunasan.` }
   }
   return { icon: '💰', tone: 'info', text: 'Isi harga item untuk mulai melacak pembayaranmu.' }
 })
@@ -374,15 +441,8 @@ async function addItem() {
   const id = await store.addBudgetItem()
   if (!id) return
   newItemId.value = id
-  // Mobile: langsung buka detail untuk item baru
-  if (isMobile.value) {
-    detailIsNew.value = true
-    openDetail(id)
-    return
-  }
-  await nextTick()
-  const inp = document.querySelector(`.b-row[data-id="${id}"] input[data-f="item"]`)
-  if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus() }
+  detailIsNew.value = true
+  openDetail(id)
 }
 
 function onItemInput(e, b) {
@@ -412,6 +472,34 @@ function onImport(e) {
   const f = e.target.files[0]
   if (f) store.importTab('budget', f)
   e.target.value = ''
+}
+
+// ── Ide Pos Budget modal ──
+const BUDGET_IDEAS = BUDGET_SEED.map(x => x.item)
+const ideaShow = ref(false)
+const ideaBusy = ref(false)
+const ideaSelected = ref(new Set())
+const existingBudgetNames = computed(() =>
+  new Set(store.budget.map(b => (b.item || '').trim().toLowerCase()).filter(Boolean))
+)
+function openIdeas() {
+  ideaSelected.value = new Set()
+  ideaShow.value = true
+}
+function toggleIdea(name) {
+  const s = new Set(ideaSelected.value)
+  s.has(name) ? s.delete(name) : s.add(name)
+  ideaSelected.value = s
+}
+async function applyIdeas() {
+  if (!ideaSelected.value.size || ideaBusy.value) return
+  ideaBusy.value = true
+  try {
+    await store.addBudgetItems([...ideaSelected.value])
+    ideaShow.value = false
+  } finally {
+    ideaBusy.value = false
+  }
 }
 </script>
 
@@ -492,6 +580,76 @@ function onImport(e) {
   .bh-hero-stat { flex: 1 1 40%; min-width: 120px; }
 }
 
+.b-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.b-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.b-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.b-bar-actions .icon-btn { white-space: nowrap; }
+.b-bar-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 680px) {
+  .b-bar-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .b-bar-filters::-webkit-scrollbar { display: none; }
+  .b-bar-filters .fchip { flex: 0 0 auto; white-space: nowrap; }
+}
+.b-overflow-wrap { position: relative; }
+.b-overflow-btn { padding: 10px 14px; font-weight: 700; font-size: 15px; line-height: 1; }
+.b-overflow-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 175px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.b-overflow-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Jost', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.b-overflow-menu button:hover { background: var(--ivory); color: var(--plum); }
+
 .view-switch { padding-right: 10px; border-right: 1px solid var(--line); }
 .b-head-c { text-align: center; }
 
@@ -534,9 +692,63 @@ function onImport(e) {
 .b-expand-btn.open svg { transform: rotate(180deg); }
 
 .b-termin-panel { padding: 6px 20px 14px 58px; background: var(--ivory); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; }
+.b-termin-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--cacao); padding: 4px 0 8px; border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
+.b-termin-meta b { color: var(--plum); font-weight: 600; }
+.b-termin-note { color: var(--muted); font-style: italic; }
 .b-termin-empty { font-size: 12.5px; color: var(--muted); font-style: italic; padding: 4px 0; }
 .b-termin-manage { align-self: flex-start; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--plum); background: none; border: none; cursor: pointer; padding: 2px 0; }
 .b-termin-manage:hover { text-decoration: underline; }
 
 .b-foot-progress { font-size: 13px; font-weight: 600; color: var(--plum); }
+
+/* ── Modal Ide Pos Budget ── */
+.bi-backdrop {
+  position: fixed; inset: 0; z-index: 900;
+  background: rgba(36, 8, 8, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.bi-modal {
+  width: 100%; max-width: 560px; max-height: 85svh;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 20px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.bi-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+}
+.bi-head h3 { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; color: var(--plum); margin: 0; }
+.bi-head p { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; line-height: 1.45; }
+.bi-close {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--ivory); color: var(--plum); font-size: 18px; line-height: 1;
+  cursor: pointer; flex: none;
+}
+.bi-grid {
+  padding: 14px 20px; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px;
+}
+.bi-item {
+  display: flex; align-items: center; gap: 8px; text-align: left;
+  padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--paper); color: var(--ink); font-family: 'Jost', sans-serif;
+  font-size: 12.5px; font-weight: 500; cursor: pointer; transition: .15s;
+}
+.bi-item:hover:not(:disabled) { border-color: var(--gold); background: var(--ivory); }
+.bi-item.picked { border-color: var(--plum); background: var(--rose-soft); color: var(--plum); font-weight: 600; }
+.bi-item.added { opacity: .55; cursor: default; background: var(--ivory); }
+.bi-chk {
+  width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--line);
+  background: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none;
+}
+.bi-item.picked .bi-chk { background: var(--plum); border-color: var(--plum); color: #fff; }
+.bi-item.added .bi-chk { background: var(--gold); border-color: var(--gold); color: #fff; }
+.bi-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bi-tag { font-size: 9.5px; color: var(--muted); flex: none; }
+.bi-foot {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 12px 20px; border-top: 1px solid var(--line); background: var(--ivory);
+}
 </style>

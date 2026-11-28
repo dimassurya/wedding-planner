@@ -2,7 +2,7 @@
   <div class="overlay" :class="{ show: show }" @click.self="$emit('close')">
     <div class="modal">
       <h3>{{ editId ? 'Edit Vendor' : 'Tambah Vendor' }}</h3>
-      <div class="sub">Lengkapi informasi vendor pilihan Anda</div>
+      <div class="sub">Lengkapi informasi vendor pilihan kamu</div>
       <form @submit.prevent="save">
         <div class="row2">
           <div class="field">
@@ -38,7 +38,7 @@
           <div class="field">
             <label>Total Harga Paket</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
           </div>
 
@@ -49,7 +49,7 @@
           <template v-if="showMoreWO">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>
@@ -191,7 +191,7 @@
 
           <div class="row2">
             <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-            <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+            <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
           </div>
 
           <div class="field">
@@ -209,7 +209,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Pax</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaPax)" @input="onHargaPax">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaPax ? grp(form.hargaPax) : ''" @input="onHargaPax">
               </div>
             </div>
             <div class="field" style="flex:1.5; min-width:0">
@@ -233,7 +233,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Item</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaItem)" @input="onHargaItem">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaItem ? grp(form.hargaItem) : ''" @input="onHargaItem">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -245,15 +245,15 @@
           <div class="field">
             <label>{{ form.tipeHarga === 'paket' ? 'Total Harga' : 'Total Harga (Bisa diedit)' }}</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
             <div v-if="form.tipeHarga !== 'paket'" style="display:block; color:var(--muted); font-size:11.5px; margin-top:6px;">
-              💡 Hasil perkalian otomatis. Anda dapat mengedit nilainya jika ingin digenapkan.
+              💡 Hasil perkalian otomatis. kamu bisa mengedit nilainya jika ingin digenapkan.
             </div>
           </div>
 
           <button type="button" class="vm-more-btn" @click="showMoreDekorasi = !showMoreDekorasi">
-            {{ showMoreDekorasi ? '− Sembunyikan info tambahan' : '+ Info tambahan (email, website, IG, alamat, deskripsi)' }}
+            {{ showMoreDekorasi ? '− Sembunyikan info tambahan' : '+ Info tambahan (email, website, IG, alamat, deskripsi, catatan)' }}
           </button>
 
           <template v-if="showMoreDekorasi">
@@ -264,6 +264,7 @@
             <div class="field"><label>Instagram</label><input v-model="form.instagram" type="text" placeholder="@namaakun atau https://instagram.com/..."></div>
             <div class="field"><label>Alamat</label><textarea v-model="form.alamat" rows="2"></textarea></div>
             <div class="field"><label>Deskripsi</label><textarea ref="deskEl" class="autosize" v-model="form.deskripsi" rows="3" @input="autoGrowDesk"></textarea></div>
+            <div class="field"><label>Catatan</label><textarea v-model="form.catatan" rows="2"></textarea></div>
           </template>
         </template>
 
@@ -299,7 +300,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Jam</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaJam)" @input="onHargaJam">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaJam ? grp(form.hargaJam) : ''" @input="onHargaJam">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -312,7 +313,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Sesi</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaSesi)" @input="onHargaSesi">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaSesi ? grp(form.hargaSesi) : ''" @input="onHargaSesi">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -324,10 +325,10 @@
           <div class="field">
             <label>{{ form.tipeHarga === 'paket' ? 'Total Harga' : 'Total Harga (Bisa diedit)' }}</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
             <div v-if="form.tipeHarga !== 'paket'" style="display:block; color:var(--muted); font-size:11.5px; margin-top:6px;">
-              💡 Hasil perkalian otomatis. Anda dapat mengedit nilainya jika ingin digenapkan.
+              💡 Hasil perkalian otomatis. kamu bisa mengedit nilainya jika ingin digenapkan.
             </div>
           </div>
 
@@ -338,7 +339,7 @@
           <template v-if="showMoreBand">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>
@@ -406,7 +407,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Jam</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaJam)" @input="onHargaJam">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaJam ? grp(form.hargaJam) : ''" @input="onHargaJam">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -418,10 +419,10 @@
           <div class="field">
             <label>{{ form.tipeHarga === 'paket' ? 'Total Harga' : 'Total Harga (Bisa diedit)' }}</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
             <div v-if="form.tipeHarga !== 'paket'" style="display:block; color:var(--muted); font-size:11.5px; margin-top:6px;">
-              💡 Hasil perkalian otomatis. Anda dapat mengedit nilainya jika ingin digenapkan.
+              💡 Hasil perkalian otomatis. kamu bisa mengedit nilainya jika ingin digenapkan.
             </div>
           </div>
 
@@ -432,7 +433,7 @@
           <template v-if="showMoreFoto">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>
@@ -441,7 +442,7 @@
             <div class="field"><label>Instagram</label><input v-model="form.instagram" type="text" placeholder="@namaakun atau https://instagram.com/..."></div>
             <div class="field"><label>Alamat</label><textarea v-model="form.alamat" rows="2"></textarea></div>
 
-            <div class="vm-section-lbl">Layanan Prewedding</div>
+            <div class="vm-section-lbl">📸 Layanan Prewedding</div>
             <div class="row2">
               <div class="field">
                 <label>Include Prewedding</label>
@@ -455,7 +456,7 @@
               <div v-if="form.includePrewedding" class="field"><label>Durasi Prewedding</label><input v-model="form.durasiPrewedding" type="text" placeholder="cth: 1 hari"></div>
             </div>
 
-            <div class="vm-section-lbl">Liputan Hari Acara</div>
+            <div class="vm-section-lbl">🎥 Liputan Hari Acara</div>
             <div class="field">
               <label>Durasi Liputan</label>
               <div class="select-wrap">
@@ -475,14 +476,14 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Tim</div>
+            <div class="vm-section-lbl">👥 Tim</div>
             <div class="row2">
               <div class="field"><label>Jumlah Fotografer</label><input v-model.number="form.jumlahFotografer" type="number" min="0"></div>
               <div class="field"><label>Jumlah Videografer</label><input v-model.number="form.jumlahVideografer" type="number" min="0"></div>
             </div>
             <div class="field"><label>Jumlah Wedding Content Creator</label><input v-model.number="form.jumlahContentCreator" type="number" min="0"></div>
 
-            <div class="vm-section-lbl">Hasil yang Didapat</div>
+            <div class="vm-section-lbl">🎁 Hasil yang Didapat</div>
             <div class="field">
               <div class="vm-genre-grid">
                 <label v-for="h in HASIL_FOTOVIDEO_OPTIONS" :key="h" class="vm-genre-chip" :class="{ on: form.hasilFotoVideo.includes(h) }">
@@ -492,7 +493,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Estimasi Hasil</div>
+            <div class="vm-section-lbl">⏳ Estimasi Hasil</div>
             <div class="row2">
               <div class="field"><label>Estimasi Preview</label><input v-model="form.estimasiPreview" type="text" placeholder="cth: 1 minggu"></div>
               <div class="field"><label>Estimasi Foto Jadi</label><input v-model="form.estimasiFotoJadi" type="text" placeholder="cth: 1 bulan"></div>
@@ -535,7 +536,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Orang</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaOrang)" @input="onHargaOrang">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaOrang ? grp(form.hargaOrang) : ''" @input="onHargaOrang">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -547,10 +548,10 @@
           <div class="field">
             <label>{{ form.tipeHarga === 'paket' ? 'Total Harga' : 'Total Harga (Bisa diedit)' }}</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
             <div v-if="form.tipeHarga !== 'paket'" style="display:block; color:var(--muted); font-size:11.5px; margin-top:6px;">
-              💡 Hasil perkalian otomatis. Anda dapat mengedit nilainya jika ingin digenapkan.
+              💡 Hasil perkalian otomatis. kamu bisa mengedit nilainya jika ingin digenapkan.
             </div>
           </div>
 
@@ -561,7 +562,7 @@
           <template v-if="showMoreMua">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>
@@ -570,7 +571,7 @@
             <div class="field"><label>Instagram</label><input v-model="form.instagram" type="text" placeholder="@namaakun atau https://instagram.com/..."></div>
             <div class="field"><label>Alamat</label><textarea v-model="form.alamat" rows="2"></textarea></div>
 
-            <div class="vm-section-lbl">Layanan Pengantin</div>
+            <div class="vm-section-lbl">💄 Layanan Pengantin</div>
             <div class="field">
               <div class="vm-genre-grid">
                 <label class="vm-genre-chip" :class="{ on: form.makeupPengantinWanita }">
@@ -588,7 +589,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Busana</div>
+            <div class="vm-section-lbl">👗 Busana</div>
             <div class="field">
               <label>Include Busana</label>
               <div class="select-wrap">
@@ -608,7 +609,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Layanan Tambahan</div>
+            <div class="vm-section-lbl">👨‍👩‍👧 Layanan Tambahan</div>
             <div class="vm-repeat-list">
               <div v-for="item in LAYANAN_TAMBAHAN_OPTIONS" :key="item" class="vm-repeat-row">
                 <label class="vm-repeat-check">
@@ -619,7 +620,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Benefit Paket</div>
+            <div class="vm-section-lbl">✨ Benefit Paket</div>
             <div class="row2">
               <div class="field">
                 <label>Trial Makeup</label>
@@ -681,7 +682,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Jam</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaJam)" @input="onHargaJam">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaJam ? grp(form.hargaJam) : ''" @input="onHargaJam">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -693,10 +694,10 @@
           <div class="field">
             <label>{{ form.tipeHarga === 'paket' ? 'Total Harga' : 'Total Harga (Bisa diedit)' }}</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
             <div v-if="form.tipeHarga !== 'paket'" style="display:block; color:var(--muted); font-size:11.5px; margin-top:6px;">
-              💡 Hasil perkalian otomatis. Anda dapat mengedit nilainya jika ingin digenapkan.
+              💡 Hasil perkalian otomatis. kamu bisa mengedit nilainya jika ingin digenapkan.
             </div>
           </div>
 
@@ -707,7 +708,7 @@
           <template v-if="showMoreMc">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>
@@ -716,7 +717,7 @@
             <div class="field"><label>Instagram</label><input v-model="form.instagram" type="text" placeholder="@namaakun atau https://instagram.com/..."></div>
             <div class="field"><label>Alamat</label><textarea v-model="form.alamat" rows="2"></textarea></div>
 
-            <div class="vm-section-lbl">Acara yang Dibawakan</div>
+            <div class="vm-section-lbl">🎤 Acara yang Dibawakan</div>
             <div class="field">
               <div class="vm-genre-grid">
                 <label v-for="a in ACARA_MC_OPTIONS" :key="a" class="vm-genre-chip" :class="{ on: form.acaraDibawakan.includes(a) }">
@@ -736,7 +737,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Bahasa</div>
+            <div class="vm-section-lbl">🗣 Bahasa</div>
             <div class="field">
               <div class="vm-genre-grid">
                 <label v-for="b in BAHASA_MC_OPTIONS" :key="b" class="vm-genre-chip" :class="{ on: form.bahasaMc.includes(b) }">
@@ -746,7 +747,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Adat</div>
+            <div class="vm-section-lbl">🏛 Adat</div>
             <div class="field">
               <div class="vm-genre-grid">
                 <label v-for="a in ADAT_MC_OPTIONS" :key="a" class="vm-genre-chip" :class="{ on: form.adatMc.includes(a) }">
@@ -802,7 +803,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Item</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaItem)" @input="onHargaItem">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaItem ? grp(form.hargaItem) : ''" @input="onHargaItem">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -814,10 +815,10 @@
           <div class="field">
             <label>{{ form.tipeHarga === 'paket' ? 'Total Harga' : 'Total Harga (Bisa diedit)' }}</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
             <div v-if="form.tipeHarga !== 'paket'" style="display:block; color:var(--muted); font-size:11.5px; margin-top:6px;">
-              💡 Hasil perkalian otomatis. Anda dapat mengedit nilainya jika ingin digenapkan.
+              💡 Hasil perkalian otomatis. kamu bisa mengedit nilainya jika ingin digenapkan.
             </div>
           </div>
 
@@ -828,7 +829,7 @@
           <template v-if="showMoreSouvenir">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>
@@ -837,7 +838,7 @@
             <div class="field"><label>Instagram</label><input v-model="form.instagram" type="text" placeholder="@namaakun atau https://instagram.com/..."></div>
             <div class="field"><label>Alamat</label><textarea v-model="form.alamat" rows="2"></textarea></div>
 
-            <div class="vm-section-lbl">Jenis Souvenir</div>
+            <div class="vm-section-lbl">🎁 Jenis Souvenir</div>
             <div class="field">
               <label>Nama Souvenir</label>
               <div class="select-wrap">
@@ -848,7 +849,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Isi Paket Souvenir</div>
+            <div class="vm-section-lbl">📦 Isi Paket Souvenir</div>
             <RepeatableCard
               :items="form.isiPaketSouvenir"
               :fields="isiPaketSouvenirFields"
@@ -859,7 +860,7 @@
               add-label="+ Tambah Item"
             />
 
-            <div class="vm-section-lbl">Packaging</div>
+            <div class="vm-section-lbl">🎀 Packaging</div>
             <div class="row2">
               <div class="field">
                 <label>Include Packaging</label>
@@ -881,7 +882,7 @@
               </div>
             </div>
 
-            <div class="vm-section-lbl">Customisasi</div>
+            <div class="vm-section-lbl">🎨 Customisasi</div>
             <div class="field">
               <div class="vm-genre-grid">
                 <label v-for="c in CUSTOMISASI_OPTIONS" :key="c" class="vm-genre-chip" :class="{ on: form.customisasi.includes(c) }">
@@ -892,7 +893,7 @@
             </div>
 
             <div class="row2">
-              <div class="field"><label>Jumlah Souvenir</label><input v-model="form.jumlahSouvenir" type="text" placeholder="cth: 500 pcs"></div>
+              <div class="field"><label>Jumlah Pesanan (opsional)</label><input v-model="form.jumlahSouvenir" type="text" placeholder="cth: 500 pcs"></div>
               <div class="field"><label>Minimal Order</label><input v-model="form.minimalOrder" type="text" placeholder="cth: 50 pcs"></div>
             </div>
 
@@ -944,7 +945,7 @@
           <div class="field">
             <label>Total Harga</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
           </div>
 
@@ -955,7 +956,7 @@
           <template v-if="showMoreVenue">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>
@@ -1081,7 +1082,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Pax</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaPax)" @input="onHargaPax">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaPax ? grp(form.hargaPax) : ''" @input="onHargaPax">
               </div>
             </div>
             <div class="field" style="flex:1.5; min-width:0">
@@ -1105,7 +1106,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Box</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaBox)" @input="onHargaBox">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaBox ? grp(form.hargaBox) : ''" @input="onHargaBox">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -1118,7 +1119,7 @@
             <div class="field" style="flex:1.2; min-width:0">
               <label>Harga Per Stall</label>
               <div class="cur-wrap"><span class="cur-rp">Rp</span>
-                <input class="cur" type="text" inputmode="numeric" :value="grp(form.hargaStall)" @input="onHargaStall">
+                <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.hargaStall ? grp(form.hargaStall) : ''" @input="onHargaStall">
               </div>
             </div>
             <div class="field" style="flex:1; min-width:0">
@@ -1130,10 +1131,10 @@
           <div class="field">
             <label>{{ form.tipeHarga === 'paket' ? 'Total Harga' : 'Total Harga (Bisa diedit)' }}</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.harga)" @input="onHarga" required>
+              <input class="cur" type="text" inputmode="numeric" placeholder="0" :value="form.harga ? grp(form.harga) : ''" @input="onHarga" required>
             </div>
             <div v-if="form.tipeHarga !== 'paket'" style="display:block; color:var(--muted); font-size:11.5px; margin-top:6px;">
-              💡 Hasil perkalian otomatis. Anda dapat mengedit nilainya jika ingin digenapkan.
+              💡 Hasil perkalian otomatis. kamu bisa mengedit nilainya jika ingin digenapkan.
             </div>
           </div>
 
@@ -1144,7 +1145,7 @@
           <template v-if="showMoreCatering">
             <div class="row2">
               <div class="field"><label>Nama PIC</label><input v-model="form.pic" type="text" placeholder="Contact person"></div>
-              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text"></div>
+              <div class="field"><label>WhatsApp</label><input v-model="form.hp" type="text" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
             </div>
             <div class="row2">
               <div class="field"><label>Email</label><input v-model="form.email" type="email" placeholder="opsional"></div>

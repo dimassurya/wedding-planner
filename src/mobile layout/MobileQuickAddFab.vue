@@ -40,6 +40,7 @@ const items = [
   { tab: 'budget',    icon: '💰', title: 'Tambah Budget',    hint: 'Catat pos biaya' },
   { tab: 'vendor',    icon: '🤝', title: 'Tambah Vendor',    hint: 'Simpan kandidat vendor' },
   { tab: 'gifts',     icon: '💍', title: 'Tambah Mahar/Seserahan', hint: 'Catat item mahar atau seserahan' },
+  { tab: 'rundown',   icon: '⏱', title: 'Tambah Rundown',   hint: 'Susun jadwal acara Hari H' },
 ]
 
 async function choose(tab) {

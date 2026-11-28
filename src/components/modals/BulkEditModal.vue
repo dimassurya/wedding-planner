@@ -10,7 +10,7 @@
           <label>Ubah Relasi</label>
           <div class="select-wrap">
             <select v-model="f.relasi">
-              <option value="">— jangan ubah —</option>
+              <option value="">-- Biarkan (Tidak Diubah) --</option>
               <option v-for="k in ORDER" :key="k" :value="k">{{ META[k].label }}</option>
             </select>
           </div>
@@ -53,8 +53,9 @@
           <div class="select-wrap">
             <select v-model="f.stat">
               <option value="">-- Biarkan (Tidak Diubah) --</option>
-              <option value="jadi">Jadi Digunakan</option>
-              <option value="batal">Batal / Hapus dari Budget</option>
+              <option value="jadi">Dipakai (masuk Budget)</option>
+              <option value="dipertimbangkan">Dipertimbangkan</option>
+              <option value="batal">Belum Dipilih / Batal (hapus dari Budget)</option>
             </select>
           </div>
         </div>

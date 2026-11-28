@@ -1,13 +1,29 @@
 <template>
   <div id="app">
+    <div v-if="isOffline" class="offline-banner" role="status">📡 Kamu sedang offline — perubahan baru belum tersimpan ke server.</div>
+    <!-- Deployment landing-only (project Vercel terpisah, VITE_SITE_MODE=landing):
+         cuma tampilkan LandingPage, gak pernah nyentuh auth/app sama sekali.
+         CTA di LandingPage nge-link keluar ke APP_URL (deployment app beneran). -->
+    <LandingPage v-if="SITE_MODE === 'landing'" :app-url="APP_URL" />
+
+    <template v-else>
     <!-- Loading awal (cek session) -->
     <div v-if="store.loading" class="auth-loading">
       <div class="auth-loading-inner">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#B32E33" stroke="#B32E33" stroke-width="1.5" stroke-linejoin="round"/>
-        </svg>
-        <div class="auth-loading-dot"></div>
-        <div class="auth-loading-hint">Menghubungkan ke server…</div>
+        <div class="auth-logo-stage">
+          <div class="auth-logo-halo"></div>
+          <div class="auth-logo-ring"></div>
+          <div class="auth-logo-float">
+            <BrandLogo :size="64" />
+          </div>
+          <span class="auth-spark s1">✦</span>
+          <span class="auth-spark s2">✦</span>
+        </div>
+        <div class="auth-loading-brand">Soulmate Planner</div>
+        <div class="auth-loading-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="auth-loading-hint">Menyiapkan rencana bahagiamu…</div>
       </div>
     </div>
 
@@ -21,8 +37,8 @@
       <!-- ══ Header PC ══ -->
       <header v-if="!isMobile" class="app-header">
         <div class="app-brand">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#B32E33" stroke="#B32E33" stroke-width="1.5" stroke-linejoin="round"/></svg>
-          <span>Wedding Planner</span>
+          <BrandLogo :size="24" />
+          <span>Soulmate Planner</span>
         </div>
 
         <nav class="tabs-nav" ref="tabsNav">
@@ -117,6 +133,7 @@
         <AdminTab     v-show="store.activeTab === 'admin'" />
         <ChecklistTab v-show="store.activeTab === 'checklist'" />
         <TimelineView v-show="store.activeTab === 'timeline'" />
+        <RundownTab   v-show="store.activeTab === 'rundown'" />
       </main>
 
       <!-- Single global BulkBar + BulkEditModal -->
@@ -156,19 +173,21 @@
 
     <!-- Di luar gerbang login: tawaran update relevan di kondisi apa pun -->
     <UpdatePrompt />
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ref, computed, defineAsyncComponent, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useWeddingStore } from './stores/wedding'
 import { WP_TABS } from './data/constants'
 import { useInstallPWA } from './composables/useInstallPWA'
 
+const LandingPage    = defineAsyncComponent(() => import('./views/LandingPage.vue'))
 import LoginPage      from './views/LoginPage.vue'
-import PaymentPage    from './views/PaymentPage.vue'
-import OnboardingFlow from './views/OnboardingFlow.vue'
-import WelcomeGuide   from './views/WelcomeGuide.vue'
+const PaymentPage    = defineAsyncComponent(() => import('./views/PaymentPage.vue'))
+const OnboardingFlow = defineAsyncComponent(() => import('./views/OnboardingFlow.vue'))
+const WelcomeGuide   = defineAsyncComponent(() => import('./views/WelcomeGuide.vue'))
 
 import HomeTab      from './views/HomeTab.vue'
 import GuestsTab    from './views/GuestsTab.vue'
@@ -179,12 +198,14 @@ import GiftsTab from './views/GiftsTab.vue'
 import AdminTab     from './views/AdminTab.vue'
 import ChecklistTab from './views/ChecklistTab.vue'
 import TimelineView from './views/TimelineView.vue'
-import BulkEditModal from './components/modals/BulkEditModal.vue'
-import ProfileModal  from './components/modals/ProfileModal.vue'
-import InstallGuideModal from './components/InstallGuideModal.vue'
+const RundownTab   = defineAsyncComponent(() => import('./views/RundownTab.vue'))
+const BulkEditModal     = defineAsyncComponent(() => import('./components/modals/BulkEditModal.vue'))
+const ProfileModal      = defineAsyncComponent(() => import('./components/modals/ProfileModal.vue'))
+const InstallGuideModal = defineAsyncComponent(() => import('./components/InstallGuideModal.vue'))
 import UpdatePrompt from './components/UpdatePrompt.vue'
 import ToastNotif   from './components/ToastNotif.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import BrandLogo     from './components/BrandLogo.vue'
 
 import { useIsMobile } from './mobile layout/useIsMobile'
 import MobileHeader    from './mobile layout/MobileHeader.vue'
@@ -192,6 +213,14 @@ import MobileBottomNav from './mobile layout/MobileBottomNav.vue'
 import MobileQuickAddFab from './mobile layout/MobileQuickAddFab.vue'
 import MobileSidebar   from './mobile layout/MobileSidebar.vue'
 import { useReminderNotifications } from './composables/useReminderNotifications'
+
+// Deployment ini landing-only kalau VITE_SITE_MODE=landing di-set (project
+// Vercel terpisah dari app aslinya). Default (unset) = app biasa, gak pernah
+// nampilin LandingPage — biar app yang login duluan gak ke-redirect ke landing
+// pas session-nya masih aktif. VITE_APP_URL nunjuk ke deployment app beneran,
+// dipakai LandingPage buat nge-link CTA-nya keluar (bukan sesama origin).
+const SITE_MODE = import.meta.env.VITE_SITE_MODE || (new URLSearchParams(window.location.search).get('landing') === '1' ? 'landing' : 'app')
+const APP_URL    = import.meta.env.VITE_APP_URL || 'https://wedding-planner-ruddy-six.vercel.app/'
 
 const store        = useWeddingStore()
 const { showInstall, needsManualGuide, install } = useInstallPWA() // desktop header only
@@ -215,6 +244,8 @@ const showMoreMenu = ref(false)
 const showActMenu  = ref(false)
 const showProfile  = ref(false)
 const syncing      = ref(false)
+const isOffline    = ref(typeof navigator !== 'undefined' ? !navigator.onLine : false)
+function setOnlineStatus() { isOffline.value = !navigator.onLine }
 const visibleCount = ref(WP_TABS.length)
 
 // Jaring pengaman manual kalau ada perubahan pasangan yang kelewat —
@@ -354,6 +385,11 @@ watch(() => store.onboarded && !isMobile.value, ok => {
 watch(orderedTabs, () => nextTick(measureTabs))
 
 onMounted(() => {
+  window.addEventListener('online', setOnlineStatus)
+  window.addEventListener('offline', setOnlineStatus)
+  // Deployment landing-only: gak perlu auth/tab/PWA wiring sama sekali
+  if (SITE_MODE === 'landing') return
+
   // Simpan token invite dari URL sebelum OAuth redirect membersihkannya
   const inviteToken = new URLSearchParams(window.location.search).get('invite')
   if (inviteToken) {
@@ -432,7 +468,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--ivory);
+  background: radial-gradient(circle at 50% 42%, #fffaf4 0%, var(--ivory) 65%);
   z-index: 9999;
 }
 
@@ -440,27 +476,101 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
 }
 
-.auth-loading-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--wine);
+.auth-logo-stage {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+}
+
+.auth-logo-halo {
+  position: absolute;
+  inset: 6px;
   border-radius: 50%;
-  animation: loadpulse 1s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(205,159,101,.34) 0%, rgba(179,46,51,.10) 52%, transparent 74%);
+  filter: blur(8px);
+  animation: haloPulse 2.4s ease-in-out infinite;
 }
 
-@keyframes loadpulse {
-  0%, 100% { opacity: .3; transform: scale(.8); }
-  50%       { opacity: 1;  transform: scale(1.2); }
+.auth-logo-ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(205,159,101,.48);
+  animation: ringSpin 12s linear infinite;
 }
+
+.auth-logo-float {
+  position: relative;
+  z-index: 1;
+  animation: logoPlayful 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(110,21,26,.16));
+}
+
+.auth-spark {
+  position: absolute;
+  color: var(--gold);
+  font-size: 13px;
+  pointer-events: none;
+  animation: sparkTwinkle 2s ease-in-out infinite;
+}
+.auth-spark.s1 { top: 12px; right: 14px; animation-delay: 0s; }
+.auth-spark.s2 { bottom: 16px; left: 14px; font-size: 10px; color: var(--wine); animation-delay: .9s; }
+
+.auth-loading-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--plum);
+  letter-spacing: .02em;
+  margin-top: 2px;
+}
+
+.auth-loading-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0;
+}
+.auth-loading-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: dotBounce 1.2s ease-in-out infinite;
+}
+.auth-loading-dots span:nth-child(2) { background: var(--wine); animation-delay: .18s; }
+.auth-loading-dots span:nth-child(3) { background: var(--plum); animation-delay: .36s; }
+
+@keyframes haloPulse {
+  0%, 100% { transform: scale(.92); opacity: .65; }
+  50%       { transform: scale(1.14); opacity: 1; }
+}
+@keyframes ringSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes logoPlayful {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 6px 14px rgba(110,21,26,.14)); }
+  50%       { transform: translateY(-6px) scale(1.05); filter: drop-shadow(0 12px 22px rgba(205,159,101,.38)); }
+}
+@keyframes sparkTwinkle {
+  0%, 100% { opacity: .25; transform: scale(.75) rotate(0deg); }
+  50%       { opacity: 1; transform: scale(1.2) rotate(18deg); }
+}
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: translateY(0) scale(.85); opacity: .45; }
+  40%            { transform: translateY(-5px) scale(1.15); opacity: 1; }
+}
+
 .auth-loading-hint {
   font-family: 'Jost', sans-serif;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
-  margin-top: 10px;
-  animation: loadpulse 2s ease-in-out infinite;
+  letter-spacing: .01em;
 }
 
 .app-user {
@@ -526,6 +636,19 @@ onBeforeUnmount(() => {
 .install-btn:hover {
   background: var(--gold-soft) !important;
   color: var(--plum) !important;
+}
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background: #fff3cd;
+  color: #664d03;
+  border-bottom: 1px solid #ffe69c;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 </style>

@@ -4,7 +4,7 @@
     <div class="fh-hero">
       <TourBtn :steps="FINANCE_STEPS" class="fh-tour" />
 
-      <div class="fh-hero-eyebrow">💰 Wedding Fund</div>
+      <div class="fh-hero-eyebrow">💰 Tabungan Nikah</div>
 
       <div class="fh-hero-balance">
         <div class="fh-hero-balance-lbl">Saldo Tabungan</div>
@@ -39,7 +39,7 @@
 
       <button class="fh-fund-btn" @click="openAdd">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        Tambah Dana
+        Catat Transaksi
       </button>
     </div>
 
@@ -48,7 +48,7 @@
       <div class="fh-edit-card">
         <label>Target Dana Pernikahan</label>
         <div class="cur-wrap"><span class="cur-rp">Rp</span>
-          <input class="cur" type="text" inputmode="numeric" ref="targetInputEl" :value="grp(targetDraft)" @input="onTargetInput" @keyup.enter="saveTarget">
+          <input class="cur" type="text" inputmode="numeric" ref="targetInputEl" placeholder="0" :value="targetDraft ? grp(targetDraft) : ''" @input="onTargetInput" @keyup.enter="saveTarget">
         </div>
         <div class="fh-edit-actions">
           <button class="btn btn-ghost" @click="editingTarget = false">Batal</button>
@@ -57,23 +57,23 @@
       </div>
     </div>
 
-    <!-- Metric kecil — info pendukung dari Budget, sengaja kecil & sekunder -->
+    <!-- Metric kecil — ringkasan arus kas & info pendukung dari Budget -->
     <div class="card fh-metrics">
       <div class="fh-metric">
-        <div class="fh-metric-val">{{ fmt(store.targetBudget) }}</div>
-        <div class="fh-metric-lbl">Target Dana Pernikahan</div>
+        <div class="fh-metric-val fh-green">+ {{ fmt(totalMasuk) }}</div>
+        <div class="fh-metric-lbl">Total Dana Masuk</div>
+      </div>
+      <div class="fh-metric">
+        <div class="fh-metric-val fh-rose">− {{ fmt(totalKeluar) }}</div>
+        <div class="fh-metric-lbl">Total Dana Keluar</div>
       </div>
       <div class="fh-metric">
         <div class="fh-metric-val">{{ fmt(totalAktual) }}</div>
-        <div class="fh-metric-lbl">Total Biaya Saat Ini</div>
+        <div class="fh-metric-lbl">Total Biaya (Budget)</div>
       </div>
       <div class="fh-metric">
         <div class="fh-metric-val">{{ fmt(totalBelumDibayar) }}</div>
         <div class="fh-metric-lbl">Tagihan Tersisa</div>
-      </div>
-      <div class="fh-metric">
-        <div class="fh-metric-val" :class="{ 'fh-rose': sisaBudget < 0 }">{{ fmt(Math.abs(sisaBudget)) }}</div>
-        <div class="fh-metric-lbl">{{ sisaBudget < 0 ? 'Melebihi Anggaran' : 'Sisa Anggaran' }}</div>
       </div>
     </div>
 
@@ -82,13 +82,45 @@
       <span class="fh-callout-ico">{{ insight.icon }}</span>
       <div class="fh-callout-body">
         <div v-for="(l, i) in insight.lines" :key="i" class="fh-callout-line">{{ l }}</div>
+        <button v-if="insight.suggestedMonthly > 0" type="button" class="fh-quick-btn" @click="openQuickDeposit(insight.suggestedMonthly)">
+          ＋ Setor Target Bulan Ini ({{ fmt(insight.suggestedMonthly) }})
+        </button>
       </div>
     </div>
 
     <!-- Riwayat transaksi -->
     <div class="fh-history">
-      <div class="fh-section-title">Riwayat Transaksi</div>
+      <div class="fh-history-head">
+        <div class="fh-section-title">Riwayat Transaksi</div>
+        <button v-if="categoryBreakdown.length" type="button" class="fh-breakdown-toggle" @click="showBreakdown = !showBreakdown">
+          📊 {{ showBreakdown ? 'Tutup Ringkasan' : 'Ringkasan per Kategori' }}
+        </button>
+      </div>
+
+      <div v-if="showBreakdown && categoryBreakdown.length" class="card fh-breakdown-card">
+        <button
+          v-for="c in categoryBreakdown"
+          :key="c.kategori"
+          type="button"
+          class="fh-bd-row"
+          :class="{ active: kategoriFilter === c.kategori }"
+          @click="kategoriFilter = kategoriFilter === c.kategori ? '' : c.kategori"
+        >
+          <span class="fh-bd-name">{{ c.kategori }}</span>
+          <span class="fh-bd-count">{{ c.count }}×</span>
+          <span class="fh-bd-vals">
+            <span v-if="c.masuk > 0" class="fh-green">+ {{ fmt(c.masuk) }}</span>
+            <span v-if="c.keluar > 0" class="fh-rose">− {{ fmt(c.keluar) }}</span>
+          </span>
+        </button>
+      </div>
+
       <div class="fh-filters">
+        <div class="fh-search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+          <input v-model="searchQ" type="text" class="fh-search" placeholder="Cari catatan atau kategori...">
+          <button v-if="searchQ" type="button" class="fh-search-clr" @click="searchQ = ''" aria-label="Hapus pencarian">×</button>
+        </div>
         <button v-for="c in JENIS_CHIPS" :key="c.f" class="fchip" :class="{ on: jenisFilter === c.f }" @click="jenisFilter = c.f">{{ c.label }}</button>
         <select class="filter" v-model="kategoriFilter">
           <option value="">Semua Kategori</option>
@@ -98,11 +130,20 @@
           <option value="">Semua Bulan</option>
           <option v-for="m in availableBulan" :key="m.key" :value="m.key">{{ m.label }}</option>
         </select>
+        <button v-if="hasActiveFilter" type="button" class="fchip fh-reset-btn" @click="resetFilters">Reset Filter</button>
+      </div>
+
+      <div v-if="visRows.length" class="fh-filter-summary">
+        <span>{{ visRows.length }} transaksi</span>
+        <span>·</span>
+        <span :class="netFiltered >= 0 ? 'fh-green' : 'fh-rose'">
+          Total Bersih {{ netFiltered >= 0 ? '+' : '−' }} {{ fmt(Math.abs(netFiltered)) }}
+        </span>
       </div>
 
       <!-- Mobile: kartu -->
       <div v-if="isMobile" class="card fh-list-card">
-        <MobileFinanceList :rows="visRows" @open="openEdit" />
+        <MobileFinanceList :rows="visRows" :has-items="store.fund.length > 0" @open="openEdit" />
       </div>
 
       <!-- PC: list ala mobile banking -->
@@ -110,7 +151,7 @@
         <div class="fh-list">
           <div v-if="!visRows.length" class="empty">
             <div class="big">Belum ada transaksi</div>
-            <div>{{ store.fund.length ? 'Tidak ada transaksi pada filter ini.' : 'Klik Tambah Dana untuk mulai.' }}</div>
+            <div>{{ store.fund.length ? 'Tidak ada transaksi pada filter ini.' : 'Klik Catat Transaksi untuk mulai.' }}</div>
           </div>
           <button v-for="t in visRows" :key="t.id" class="fh-item" @click="openEdit(t.id)">
             <span class="fh-item-ico" :class="t.jenis">{{ t.jenis === 'masuk' ? '⬇' : '⬆' }}</span>
@@ -129,7 +170,7 @@
       </div>
     </div>
 
-    <FinanceTransactionModal :show="modalShow" :tx-id="modalTxId" @close="modalShow = false" />
+    <FinanceTransactionModal :show="modalShow" :tx-id="modalTxId" :preset="modalPreset" @close="modalShow = false" />
   </section>
 </template>
 
@@ -149,7 +190,7 @@ const FINANCE_STEPS = computed(() => [
   {
     selector: '#panel-keuangan .fh-hero',
     icon: '💰',
-    title: 'Wedding Fund',
+    title: 'Tabungan Nikah',
     desc: 'Saldo tabungan nikahmu saat ini, progress menuju Target Dana Pernikahan, dan status otomatis (Aman / Perlu Menabung / Melebihi Anggaran). Ketuk "🎯 Target Dana Pernikahan" buat mengubahnya, atau "Tambah Dana" buat catat dana masuk/keluar manual.',
   },
   {
@@ -162,11 +203,13 @@ const FINANCE_STEPS = computed(() => [
     selector: '#panel-keuangan .fh-filters',
     icon: '📜',
     title: 'Riwayat Transaksi',
-    desc: 'Semua transaksi Wedding Fund, bisa difilter per jenis, kategori, atau bulan. Transaksi berlabel 🔗 Dari Budget dibuat otomatis waktu kamu bayar termin di tab Budget menggunakan Wedding Fund — nggak bisa diedit dari sini, ubah lewat Budget.',
+    desc: 'Semua transaksi Tabungan Nikah, bisa difilter per jenis, kategori, atau bulan. Transaksi berlabel 🔗 Dari Budget dibuat otomatis waktu kamu bayar DP/cicilan di tab Budget menggunakan Tabungan Nikah — nggak bisa diedit dari sini, ubah lewat Budget.',
   },
 ])
 
 // ── Info biaya pendukung (dari tab Budget, bukan fokus utama) ───────────
+const totalMasuk  = computed(() => store.fund.filter(t => t.jenis === 'masuk').reduce((s, t) => s + (t.nominal || 0), 0))
+const totalKeluar = computed(() => store.fund.filter(t => t.jenis === 'keluar').reduce((s, t) => s + (t.nominal || 0), 0))
 const totalAktual       = computed(() => store.budget.reduce((s, b) => s + (b.aktual || 0), 0))
 const totalBelumDibayar = computed(() => store.budget.reduce((s, b) => s + store.bSisa(b), 0))
 const sisaBudget        = computed(() => (store.targetBudget || 0) - totalAktual.value)
@@ -201,7 +244,7 @@ const insight = computed(() => {
   if (kurang <= 0) {
     return {
       icon: '🟢', tone: 'good',
-      lines: [(store.targetBudget || 0) > 0 ? 'Wedding Fund sudah mencapai Target Dana Pernikahan. Kerja bagus!' : 'Isi Target Dana Pernikahan dulu biar insight bisa dihitung.'],
+      lines: [(store.targetBudget || 0) > 0 ? 'Tabungan Nikah sudah mencapai Target Dana Pernikahan. Kerja bagus!' : 'Isi Target Dana Pernikahan dulu biar insight bisa dihitung.'],
     }
   }
   const tgl = store.couple?.tanggal
@@ -209,7 +252,12 @@ const insight = computed(() => {
     const days = daysLeft(tgl)
     if (days > 0) {
       const months = Math.max(1, Math.ceil(days / 30))
-      return { icon: '💡', tone: 'info', lines: [`Dengan menabung sekitar ${fmt(Math.ceil(kurang / months))} setiap bulan, target dana pernikahan dapat tercapai sebelum Hari H.`] }
+      const perMonth = Math.ceil(kurang / months)
+      return {
+        icon: '💡', tone: 'info',
+        suggestedMonthly: perMonth,
+        lines: [`Dengan menabung sekitar ${fmt(perMonth)} setiap bulan, target dana pernikahan bisa tercapai sebelum Hari H.`],
+      }
     }
   }
   return { icon: '💡', tone: 'info', lines: [`Masih membutuhkan ${fmt(kurang)} lagi untuk mencapai Target Dana Pernikahan.`] }
@@ -267,10 +315,16 @@ function saveTarget() {
 }
 
 // ── Modal add/edit transaksi ──
-const modalShow = ref(false)
-const modalTxId = ref(null)
-function openAdd()  { modalTxId.value = null; modalShow.value = true }
-function openEdit(id) { modalTxId.value = id; modalShow.value = true }
+const modalShow   = ref(false)
+const modalTxId   = ref(null)
+const modalPreset = ref(null)
+function openAdd()  { modalPreset.value = null; modalTxId.value = null; modalShow.value = true }
+function openEdit(id) { modalPreset.value = null; modalTxId.value = id; modalShow.value = true }
+function openQuickDeposit(nominal) {
+  modalTxId.value = null
+  modalPreset.value = { jenis: 'masuk', kategori: 'Tabungan', nominal, catatan: 'Setoran tabungan bulanan' }
+  modalShow.value = true
+}
 
 // ── Riwayat: judul spesifik (catatan) jadi fokus, kategori jadi badge kecil ──
 function itemTitle(t) {
@@ -291,6 +345,21 @@ function relDate(dateStr) {
 const jenisFilter    = ref('all')
 const kategoriFilter = ref('')
 const bulanFilter    = ref('')
+const searchQ        = ref('')
+const showBreakdown  = ref(false)
+
+const categoryBreakdown = computed(() => {
+  const map = new Map()
+  for (const t of store.fund) {
+    const k = t.kategori || 'Lainnya'
+    if (!map.has(k)) map.set(k, { kategori: k, count: 0, masuk: 0, keluar: 0 })
+    const row = map.get(k)
+    row.count++
+    if (t.jenis === 'masuk') row.masuk += (t.nominal || 0)
+    else row.keluar += (t.nominal || 0)
+  }
+  return [...map.values()].sort((a, b) => (b.masuk + b.keluar) - (a.masuk + a.keluar))
+})
 
 const JENIS_CHIPS = [
   { f: 'all',    label: 'Semua' },
@@ -315,18 +384,80 @@ const availableBulan = computed(() => {
   return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([key, label]) => ({ key, label }))
 })
 
-const visRows = computed(() =>
-  store.fund
+const visRows = computed(() => {
+  const q = searchQ.value.trim().toLowerCase()
+  return store.fund
     .filter(t => jenisFilter.value === 'all' || t.jenis === jenisFilter.value)
     .filter(t => !kategoriFilter.value || t.kategori === kategoriFilter.value)
     .filter(t => !bulanFilter.value || (t.tanggal || '').startsWith(bulanFilter.value))
+    .filter(t => !q || `${t.catatan || ''} ${t.kategori || ''} ${t.dicatatOleh || ''}`.toLowerCase().includes(q))
     .slice()
     .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '') || (b.id || 0) - (a.id || 0))
-)
+})
+
+const hasActiveFilter = computed(() => jenisFilter.value !== 'all' || !!kategoriFilter.value || !!bulanFilter.value || !!searchQ.value.trim())
+function resetFilters() { jenisFilter.value = 'all'; kategoriFilter.value = ''; bulanFilter.value = ''; searchQ.value = '' }
+const netFiltered = computed(() => visRows.value.reduce((s, t) => s + (t.jenis === 'masuk' ? (t.nominal || 0) : -(t.nominal || 0)), 0))
 </script>
 
 <style scoped>
 .fh-rose { color: var(--rose) !important; }
+.fh-green { color: #2b5010 !important; }
+.fh-reset-btn { border-style: dashed; color: var(--plum); }
+.fh-filter-summary {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  margin: -4px 0 10px 4px;
+}
+.fh-quick-btn {
+  margin-top: 9px;
+  padding: 6px 13px;
+  border-radius: 100px;
+  border: 1px solid rgba(110,21,26,.22);
+  background: var(--paper);
+  color: var(--plum);
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.fh-quick-btn:hover { background: var(--rose-soft); border-color: var(--rose); }
+
+.fh-history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.fh-history-head .fh-section-title { margin-bottom: 0; }
+.fh-breakdown-toggle {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--cacao);
+  border-radius: 100px;
+  padding: 5px 12px;
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fh-breakdown-toggle:hover { background: var(--gold-soft); border-color: var(--gold); color: var(--plum); }
+.fh-breakdown-card { padding: 8px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 2px; }
+.fh-bd-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 12px; border: none; border-radius: 10px; background: transparent;
+  font-family: 'Jost', sans-serif; font-size: 13px; text-align: left; cursor: pointer;
+}
+.fh-bd-row:hover { background: var(--ivory); }
+.fh-bd-row.active { background: var(--gold-soft); }
+.fh-bd-name { flex: 1; font-weight: 600; color: var(--ink); }
+.fh-bd-count { font-size: 11.5px; color: var(--muted); }
+.fh-bd-vals { display: flex; gap: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.fh-search-wrap {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--paper); border: 1.5px solid var(--line); border-radius: 100px;
+  padding: 0 12px; height: 34px; min-width: 195px; color: var(--muted);
+}
+.fh-search-wrap:focus-within { border-color: var(--gold); }
+.fh-search { border: none; background: transparent; outline: none; font-family: 'Jost', sans-serif; font-size: 12.5px; color: var(--ink); width: 100%; min-width: 0; }
+.fh-search-clr { border: none; background: none; color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; padding: 0 2px; }
 
 /* ── Hero — satu-satunya card besar di halaman ── */
 .fh-hero {

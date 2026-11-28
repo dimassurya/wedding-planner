@@ -41,12 +41,16 @@
       <button class="icon-btn solid" @click="addGroup">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Tambah Bagian
       </button>
-      <div class="tab-io">
-        <button class="icon-btn tio-btn" @click="store.exportTab('admin')">Export</button>
-        <button class="icon-btn tio-btn" @click="importRef?.click()">Import</button>
-        <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
+      <input ref="importRef" type="file" accept=".json" hidden @change="onImport">
+      <div class="tab-overflow-wrap" ref="overflowWrapRef">
+        <button type="button" class="tab-overflow-btn" aria-label="Menu lainnya" @click="overflowOpen = !overflowOpen">⋮</button>
+        <div v-if="overflowOpen" class="tab-overflow-menu">
+          <button v-if="store.admin.length" type="button" @click="overflowOpen = false; onExportPDF()">📄 Export PDF</button>
+          <button type="button" @click="overflowOpen = false; store.exportTab('admin')">📤 Backup Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Pulihkan Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; store.startTour(ADMIN_STEPS)">🧭 Panduan</button>
+        </div>
       </div>
-      <TourBtn :steps="ADMIN_STEPS" />
     </div>
 
     <!-- Mobile: kartu ala checklist -->
@@ -105,12 +109,19 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
+import { exportAdminPDF } from '../utils/index'
 import SwitchToggle from '../components/SwitchToggle.vue'
 import { useIsMobile } from '../mobile layout/useIsMobile'
 import MobileAdminList from '../mobile layout/MobileAdminList.vue'
-import TourBtn from '../components/TourBtn.vue'
+
+const overflowOpen    = ref(false)
+const overflowWrapRef = ref(null)
+function onDocClick(e) { if (overflowOpen.value && !overflowWrapRef.value?.contains(e.target)) overflowOpen.value = false }
+function onDocKey(e) { if (e.key === 'Escape') overflowOpen.value = false }
+onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onDocKey) })
+onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onDocKey) })
 
 const store     = useWeddingStore()
 const importRef = ref(null)
@@ -217,6 +228,11 @@ function delItem(g, it) {
 
 function delGroup(g) {
   store.delAdminGroup(g.id)
+}
+
+function onExportPDF() {
+  if (!store.admin.length) return
+  exportAdminPDF({ groups: store.admin, couple: store.couple })
 }
 
 function onImport(e) {

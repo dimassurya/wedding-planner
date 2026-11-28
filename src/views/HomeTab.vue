@@ -123,22 +123,22 @@
     <div class="hm-grid2">
       <button class="card hm-section hm-sum hm-clickable" @click="goTab('budget')">
         <div class="hm-chart-title">💰 Budget<span class="hm-chart-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
-        <div class="hm-big">{{ fmt(tAkt) }}</div>
+        <div class="hm-big">{{ fmt(tTotalBiaya) }}</div>
         <div class="hm-big-lbl">total biaya pernikahan</div>
         <div class="hm-track hm-sum-track"><span :style="{ width: pctPaid + '%', background: '#CD9F65' }"></span></div>
         <div class="hm-kv"><span>Sudah dibayar</span><b>{{ fmt(tDib) }} · {{ pctPaid }}%</b></div>
-        <div class="hm-kv"><span>Sisa tagihan</span><b>{{ fmt(tSis) }}</b></div>
+        <div class="hm-kv"><span>Sisa tagihan</span><b>{{ fmt(tSisaTagihan) }}</b></div>
         <div v-if="store.budgetEstimasiSetCount > 0" class="hm-note-line" :class="store.budgetSelisihTotal >= 0 ? 'good' : 'bad'">
           {{ store.budgetSelisihTotal >= 0 ? 'Hemat ' + fmt(store.budgetSelisihTotal) + ' dari rencana 👍' : 'Lebih ' + fmt(-store.budgetSelisihTotal) + ' dari rencana' }}
         </div>
       </button>
 
       <button class="card hm-section hm-sum hm-clickable" @click="goTab('keuangan')">
-        <div class="hm-chart-title">🏦 Wedding Fund<span class="hm-chart-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
+        <div class="hm-chart-title">🏦 Tabungan Nikah<span class="hm-chart-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
         <div class="hm-big">{{ fmt(store.fundSaldo) }}</div>
         <div class="hm-big-lbl">saldo tabungan nikah</div>
         <div class="hm-track hm-sum-track"><span :style="{ width: fundPct + '%', background: '#3B6D11' }"></span></div>
-        <div class="hm-kv"><span>Target dana</span><b>{{ store.targetBudget ? fmt(store.targetBudget) : 'Belum diisi' }}</b></div>
+        <div class="hm-kv"><span>Target dana</span><b>{{ store.targetBudget ? fmt(store.targetBudget) : 'Belum diatur' }}</b></div>
         <div v-if="kurangTarget > 0" class="hm-kv"><span>Masih kurang</span><b>{{ fmt(kurangTarget) }}</b></div>
         <div v-else-if="store.targetBudget > 0" class="hm-note-line good">Target dana tercapai 🎉</div>
       </button>
@@ -149,7 +149,7 @@
       <button class="card hm-section hm-sum hm-clickable" @click="goTab('tamu')">
         <div class="hm-chart-title">👥 Tamu<span class="hm-chart-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
         <div class="hm-big">{{ totalOrang.toLocaleString('id-ID') }} <span class="hm-big-unit">orang</span></div>
-        <div class="hm-big-lbl">dari {{ confirmedList.length }} undangan yang diperhitungkan</div>
+        <div class="hm-big-lbl">dari {{ confirmedList.length }} undangan (hadir &amp; menunggu RSVP)</div>
         <div class="hm-chips">
           <span class="hm-chip ok">🟢 Hadir {{ store.hadirOrangCount }}</span>
           <span class="hm-chip">🟡 Belum {{ kehBelum }}</span>
@@ -262,7 +262,7 @@ const HOME_STEPS = computed(() => [
     selector: '#panel-home .hm-grid2',
     icon: '📊',
     title: 'Ringkasan Angka',
-    desc: 'Kondisi Budget, tabungan Wedding Fund, tamu, dan vendor dalam kartu ringkas. Klik kartu untuk membuka tab lengkapnya.',
+    desc: 'Kondisi Budget, Tabungan Nikah, tamu, dan vendor dalam kartu ringkas. Klik kartu untuk membuka tab lengkapnya.',
   },
   {
     selector: '#panel-home .hm-sec-insight',
@@ -313,10 +313,10 @@ const totalOrang    = computed(() => confirmedList.value.reduce((s, g) => s + g.
 const kehBelum = computed(() => store.guests.filter(g => (g.kehadiran || 'belum') === 'belum').reduce((s, g) => s + (g.jumlah || 0), 0))
 const kehTidak = computed(() => store.guests.filter(g => g.kehadiran === 'tidak').reduce((s, g) => s + (g.jumlah || 0), 0))
 
-const tAkt    = computed(() => store.budget.reduce((s, b) => s + (b.aktual || 0), 0))
-const tDib    = computed(() => store.budget.reduce((s, b) => s + (b.dibayar || 0), 0))
-const tSis    = computed(() => store.budget.reduce((s, b) => s + store.bSisa(b), 0))
-const pctPaid = computed(() => tAkt.value ? Math.round(tDib.value / tAkt.value * 100) : 0)
+const tTotalBiaya  = computed(() => store.budget.reduce((s, b) => s + (b.aktual > 0 ? b.aktual : (b.estimasi || 0)), 0))
+const tDib         = computed(() => store.budget.reduce((s, b) => s + (b.dibayar || 0), 0))
+const tSisaTagihan = computed(() => Math.max(0, tTotalBiaya.value - tDib.value))
+const pctPaid      = computed(() => tTotalBiaya.value ? Math.round(tDib.value / tTotalBiaya.value * 100) : 0)
 
 // Wedding Fund vs Target Dana Pernikahan — angka yang sama dengan tab Keuangan.
 const fundPct      = computed(() => store.targetBudget > 0 ? Math.min(100, Math.round(store.fundSaldo / store.targetBudget * 100)) : 0)
@@ -349,7 +349,7 @@ const progressBars = computed(() => [
   // Tugas peninggalan tab Timeline lama — cuma tampil buat user yang
   // datanya masih ada; tugas baru sekarang hidup di Checklist.
   ...(store.timeline.length ? [{ label: 'Tugas Lama', done: tlDone.value, total: store.timeline.length, color: '#CD9F65', tab: 'timeline' }] : []),
-  { label: 'Vendor dipilih',      done: vJadi.value,   total: store.vendors.length,  color: '#810100', tab: 'vendor' },
+  { label: 'Kategori vendor',      done: catCovered.value, total: VENDOR_CATEGORIES.length, color: '#810100', tab: 'vendor' },
 ].map(b => ({ ...b, pct: b.total ? Math.round(b.done / b.total * 100) : 0 })))
 
 function goTab(tab) { store.activeTab = tab }
@@ -403,7 +403,10 @@ function goBudget(items) {
 const alerts = computed(() => {
   const list = []
 
-  const budgetOverdue = store.budget.filter(b => b.jatuhTempo && store.bStatus(b).key !== 'lunas' && daysLeft(b.jatuhTempo) < 0)
+  const budgetOverdue = store.budget.filter(b => {
+    const due = store.nextDue(b.id) || b.jatuhTempo
+    return due && store.bStatus(b).key !== 'lunas' && daysLeft(due) < 0
+  })
   if (budgetOverdue.length) {
     list.push({
       id: 'budget-overdue', severity: 'danger', icon: '⚠️',
@@ -413,7 +416,10 @@ const alerts = computed(() => {
     })
   }
 
-  const budgetSoon = store.budget.filter(b => b.jatuhTempo && store.bStatus(b).key !== 'lunas' && daysLeft(b.jatuhTempo) >= 0 && daysLeft(b.jatuhTempo) <= 7)
+  const budgetSoon = store.budget.filter(b => {
+    const due = store.nextDue(b.id) || b.jatuhTempo
+    return due && store.bStatus(b).key !== 'lunas' && daysLeft(due) >= 0 && daysLeft(due) <= 7
+  })
   if (budgetSoon.length) {
     list.push({
       id: 'budget-soon', severity: 'warning', icon: '⏰',
@@ -466,8 +472,8 @@ const alerts = computed(() => {
     const over = -store.budgetSelisihTotal
     list.push({
       id: 'budget-overspent', severity: 'warning', icon: '💸',
-      title: 'Anggaran aktual melebihi estimasi',
-      desc: `${store.budgetEstimasiSetCount} item yang punya estimasi total-nya lebih ${fmt(over)} dari rencana.`,
+      title: 'Harga deal melebihi perkiraan',
+      desc: `${store.budgetEstimasiSetCount} item lebih mahal ${fmt(over)} dari perkiraan awal.`,
       cta: 'Lihat Budget', action: () => { store.activeTab = 'budget'; store.bFilter = 'all' },
     })
   }
@@ -485,7 +491,7 @@ const alerts = computed(() => {
   if (giftsPending.length) {
     list.push({
       id: 'gifts-pending', severity: 'info', icon: '💍',
-      title: `${giftsPending.length} item mahar/seserahan belum diserahkan`,
+      title: `${giftsPending.length} item mahar/seserahan belum siap`,
       desc: summarize(giftsPending, g => g.item || 'Item'),
       cta: 'Lihat Mahar & Seserahan', action: () => { store.activeTab = 'gifts' },
     })
@@ -545,7 +551,7 @@ const homeInsights = computed(() => {
     list.push({
       id: 'ins-nabung', icon: '💰',
       text: `Nabung sekitar ${fmt(perBulan)}/bulan (${bulanTersisa} bulan tersisa) biar Target Dana Pernikahan tercapai tepat waktu.`,
-      cta: 'Lihat Wedding Fund', action: () => goTab('keuangan'),
+      cta: 'Lihat Tabungan', action: () => goTab('keuangan'),
     })
   }
 

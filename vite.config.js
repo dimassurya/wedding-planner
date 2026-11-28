@@ -18,8 +18,8 @@ export default defineConfig({
         name: 'Soulmate Planner',
         short_name: 'Soulmate',
         description: 'Aplikasi perencanaan pernikahan',
-        theme_color: '#5C1A3A',
-        background_color: '#5C1A3A',
+        theme_color: '#6E151A',
+        background_color: '#6E151A',
         display: 'standalone',
         start_url: '/',
         icons: [

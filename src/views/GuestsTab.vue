@@ -21,14 +21,14 @@
           <div class="gh-hero-num-lbl">Total Orang Diundang</div>
         </div>
         <div class="gh-hero-num-sep"></div>
-        <div class="gh-hero-num-item" title="Orang yang diperhitungkan datang: status Hadir + yang belum konfirmasi (dianggap hadir sampai diputuskan). Angka ini yang dipakai buat kursi, konsumsi, & kapasitas venue">
+        <div class="gh-hero-num-item" title="Orang yang masih perlu disiapkan tempatnya: status Hadir + Belum Konfirmasi (dikeluarkan jika Tidak Hadir / Kirim Hampers). Angka ini dipakai untuk kursi, konsumsi, & kapasitas venue">
           <div class="gh-hero-num gh-hero-num-accent">{{ store.totalGuestPax }}</div>
-          <div class="gh-hero-num-lbl">Diperkirakan Hadir</div>
+          <div class="gh-hero-num-lbl">Estimasi Tamu</div>
         </div>
       </div>
       <div class="gh-hero-bar"><span :style="{ width: rsvpPct + '%' }"></span></div>
       <div class="gh-hero-bar-row">
-        <span class="gh-hero-pct">{{ rsvpPct }}% RSVP</span>
+        <span class="gh-hero-pct">{{ rsvpPct }}% Terkonfirmasi</span>
         <span class="gh-hero-belum">⏳ {{ belumKonfirmasiCount }} belum konfirmasi</span>
       </div>
 
@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="gh-pp-row">
-                  <span class="gh-pp-pct">{{ priaInsight.pct }}% RSVP</span>
+                  <span class="gh-pp-pct">{{ priaInsight.pct }}% Terkonfirmasi</span>
                   <span class="gh-pp-sub">{{ priaInsight.doneCount }}/{{ priaInsight.totalUndangan }} undangan terkonfirmasi</span>
                 </div>
 
@@ -104,7 +104,7 @@
                 </div>
 
                 <div class="gh-pp-row">
-                  <span class="gh-pp-pct">{{ wanitaInsight.pct }}% RSVP</span>
+                  <span class="gh-pp-pct">{{ wanitaInsight.pct }}% Terkonfirmasi</span>
                   <span class="gh-pp-sub">{{ wanitaInsight.doneCount }}/{{ wanitaInsight.totalUndangan }} undangan terkonfirmasi</span>
                 </div>
 
@@ -168,15 +168,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Micro Insight ("Hari Ini") — butuh timestamp per-tamu (kapan
-           ditambahkan/RSVP berubah) buat tracking beneran, yang belum ada
-           di data model sekarang. Placeholder netral dulu, business logic
-           nyata (RSVP baru/tamu baru hari ini) nyusul di tahap berikutnya. -->
-      <div class="gh-insight-row">
-        <span class="gh-insight-ico">🎉</span>
-        <span>Tidak ada perubahan hari ini.</span>
-      </div>
     </div>
 
     <!-- ═══ Mobile Device only: Search + Filter Relasi, sticky, tepat di
@@ -232,23 +223,28 @@
            & Panduan) dikeluarkan dari ⋮ jadi tombol sendiri. Desktop
            tetap seperti semula (ruangnya sudah keisi Search/Filter). -->
       <template v-if="isMobile">
-        <button type="button" class="icon-btn gh-mtool" @click="store.exportGuestsCSV()">📊 Ekspor CSV</button>
+        <button type="button" class="icon-btn gh-mtool" @click="store.exportGuestsCSV()">📊 Unduh CSV</button>
         <button type="button" class="icon-btn gh-mtool" @click="store.startTour(TAMU_STEPS)">🧭 Panduan</button>
       </template>
       <div class="gh-overflow-wrap" ref="overflowWrapRef">
         <button type="button" class="icon-btn gh-overflow-btn" aria-label="Menu lainnya" @click="overflowOpen = !overflowOpen">⋮</button>
         <div v-if="overflowOpen" class="gh-overflow-menu">
           <template v-if="!isMobile">
-            <button type="button" @click="overflowOpen = false; store.exportGuestsCSV()">📊 Ekspor CSV</button>
+            <button type="button" @click="overflowOpen = false; store.exportGuestsCSV()">📊 Unduh Excel (CSV)</button>
           </template>
-          <button type="button" @click="overflowOpen = false; store.exportTab('tamu')">📤 Export Data</button>
-          <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Import Data</button>
+          <button type="button" @click="overflowOpen = false; store.exportTab('tamu')">📤 Backup Data (JSON)</button>
+          <button type="button" @click="overflowOpen = false; importRef?.click()">📥 Pulihkan Data (JSON)</button>
           <template v-if="!isMobile">
             <button type="button" @click="overflowOpen = false; store.startTour(TAMU_STEPS)">🧭 Panduan</button>
           </template>
         </div>
       </div>
       <input ref="importRef" type="file" accept=".json,application/json" hidden @change="onImport">
+    </div>
+
+    <div v-if="filterSpecial" class="gh-special-bar">
+      <span>✨ Menampilkan tamu dengan kebutuhan khusus saja</span>
+      <button type="button" @click="filterSpecial = false">Tampilkan semua ×</button>
     </div>
 
     <!-- Daftar tamu: kartu untuk mobile (tidak diubah) -->
@@ -317,28 +313,36 @@
         </div>
       </div>
 
-      <!-- Panel detail — isinya sama persis dengan panel kartu mobile
-           (MobileGuestList.vue), biar informasi yang kelihatan di HP dan
-           di PC nggak beda. -->
+      <!-- Panel detail desktop — full-width 2 kolom tanpa border card dalam -->
       <div v-if="expandedIds.has(g.id)" class="gh-detail-panel">
-        <div class="gh-dp-meta">
-          👥 {{ META[g.relasi]?.label || 'Lainnya' }} · Diundang ke {{ g.undangan || 'keduanya' }}
+        <div class="gh-dp-head">
+          <div class="gh-dp-meta-pills">
+            <span class="gh-dp-mpill">👥 {{ META[g.relasi]?.label || 'Lainnya' }}</span>
+            <span class="gh-dp-mpill">💌 Diundang ke: <b>{{ undanganLabel(g.undangan) }}</b></span>
+          </div>
+          <button class="gh-dp-edit" @click="openEdit(g.id)">
+            {{ infoPentingIcons(g).length || (g.catatan || '').trim() ? '✏️ Ubah data tamu' : '＋ Tambah informasi penting' }}
+          </button>
         </div>
 
-        <div class="gh-dp-lbl">✨ Informasi Penting</div>
-
-        <template v-if="infoPentingIcons(g).length || (g.catatan || '').trim()">
-          <div v-if="infoPentingIcons(g).length" class="gh-dp-chips">
-            <span v-for="c in infoPentingIcons(g)" :key="c.id" class="gh-dp-chip">{{ c.icon }} {{ c.label }}</span>
+        <div class="gh-dp-grid">
+          <div class="gh-dp-col">
+            <div class="gh-dp-lbl">✨ Informasi Penting</div>
+            <div v-if="infoPentingIcons(g).length" class="gh-dp-chips">
+              <span v-for="c in infoPentingIcons(g)" :key="c.id" class="gh-dp-chip">{{ c.icon }} {{ c.label }}</span>
+            </div>
+            <div v-else class="gh-dp-empty">Tidak ada informasi khusus untuk tamu ini.</div>
           </div>
-          <div v-for="(d, idx) in infoDetails(g)" :key="idx" class="gh-dp-detail">{{ d }}</div>
-          <div v-if="(g.catatan || '').trim()" class="gh-dp-note">📝 {{ g.catatan }}</div>
-        </template>
-        <div v-else class="gh-dp-empty">Tidak ada informasi khusus untuk tamu ini.</div>
 
-        <button class="gh-dp-edit" @click="openEdit(g.id)">
-          {{ infoPentingIcons(g).length || (g.catatan || '').trim() ? 'Ubah data tamu' : 'Tambah informasi penting' }} →
-        </button>
+          <div class="gh-dp-col">
+            <div class="gh-dp-lbl">📋 Rincian &amp; Catatan</div>
+            <template v-if="infoDetails(g).length || (g.catatan || '').trim()">
+              <div v-for="(d, idx) in infoDetails(g)" :key="idx" class="gh-dp-detail">{{ d }}</div>
+              <div v-if="(g.catatan || '').trim()" class="gh-dp-note">📝 {{ g.catatan }}</div>
+            </template>
+            <div v-else class="gh-dp-empty">Belum ada rincian atau catatan tambahan.</div>
+          </div>
+        </div>
       </div>
       </div>
       </div>
@@ -444,6 +448,7 @@ const TAMU_STEPS = computed(() => [
 const search = ref('')
 const filterRelasi = ref('all')
 const filterKehadiran = ref('all')
+const filterSpecial = ref(false)
 const modalShow = ref(false)
 const editId = ref(null)
 const importRef = ref(null)
@@ -502,7 +507,11 @@ const specialAttention = computed(() => {
   return { total, categories, top, extra, summary }
 })
 function onAttentionDetail() {
-  store.toast('Detail kebutuhan khusus segera hadir')
+  filterSpecial.value = true
+  filterRelasi.value = 'all'
+  filterKehadiran.value = 'all'
+  search.value = ''
+  nextTick(() => toolbarRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 
 // ── byPax/byCnt: TIDAK diubah dari versi lama (dasar buat "Ringkasan Pihak
@@ -533,13 +542,13 @@ const GROUP_ICONS = { Keluarga: '👨‍👩‍👧', Teman: '👫', Tetangga: '
 function buildPihakInsight(sideKeys) {
   const pihakGuests = store.confirmedGuests.filter(g => sideKeys.includes(g.relasi))
   const totalOrang = pihakGuests.reduce((s, g) => s + g.jumlah, 0)
-  const totalUndangan = pihakGuests.length
-  const belumCount = pihakGuests.filter(g => (g.kehadiran || 'belum') === 'belum').length
-  const belumOrang = pihakGuests.filter(g => (g.kehadiran || 'belum') === 'belum').reduce((s, g) => s + g.jumlah, 0)
-  const pct = totalOrang ? Math.round((totalOrang - belumOrang) / totalOrang * 100) : 0
+  const sideGuests = store.guests.filter(g => sideKeys.includes(g.relasi))
+  const totalUndangan = sideGuests.length
+  const belumCount = sideGuests.filter(g => (g.kehadiran || 'belum') === 'belum').length
+  const doneCount = totalUndangan - belumCount
+  const pct = totalUndangan ? Math.round(doneCount / totalUndangan * 100) : 0
   const relasi = sideKeys.map(k => ({ key: k, icon: GROUP_ICONS[META[k].group] || '📌', label: META[k].group, count: byPax.value[k] || 0 }))
 
-  const sideGuests = store.guests.filter(g => sideKeys.includes(g.relasi))
   const categories = INFORMASI_PENTING_OPTIONS
     .map(opt => ({ ...opt, count: sideGuests.filter(g => (g.informasiPenting?.flags || []).includes(opt.id)).length }))
     .filter(c => c.count > 0)
@@ -547,7 +556,7 @@ function buildPihakInsight(sideKeys) {
   const top = categories.slice(0, 3)
   const extra = categories.length - top.length
 
-  return { totalOrang, totalUndangan, doneCount: totalUndangan - belumCount, belumCount, pct, relasi, categories, top, extra }
+  return { totalOrang, totalUndangan, doneCount, belumCount, pct, relasi, categories, top, extra }
 }
 const priaInsight   = computed(() => buildPihakInsight(['cpp', 'teman_pria', 'tetangga_pria']))
 const wanitaInsight = computed(() => buildPihakInsight(['cpw', 'teman_wanita', 'tetangga_wanita']))
@@ -563,18 +572,35 @@ function onPihakFilter(side) {
   nextTick(() => toolbarRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 
+const RELASI_SORT_INDEX = {
+  cpp: 0,
+  teman_pria: 1,
+  tetangga_pria: 2,
+  cpw: 3,
+  teman_wanita: 4,
+  tetangga_wanita: 5,
+  lainnya: 6,
+}
+
 const visRows = computed(() => {
   const q = search.value.trim().toLowerCase()
-  return store.guests.filter(g => {
-    const relasiMatch = filterRelasi.value === 'all'
-      ? true
-      : (filterRelasi.value === 'pria' || filterRelasi.value === 'wanita')
-        ? META[g.relasi]?.side === filterRelasi.value
-        : g.relasi === filterRelasi.value
-    return relasiMatch &&
-      (filterKehadiran.value === 'all' || (g.kehadiran || 'belum') === filterKehadiran.value) &&
-      g.nama.toLowerCase().includes(q)
-  })
+  return store.guests
+    .filter(g => {
+      const relasiMatch = filterRelasi.value === 'all'
+        ? true
+        : (filterRelasi.value === 'pria' || filterRelasi.value === 'wanita')
+          ? META[g.relasi]?.side === filterRelasi.value
+          : g.relasi === filterRelasi.value
+      return relasiMatch &&
+        (filterKehadiran.value === 'all' || (g.kehadiran || 'belum') === filterKehadiran.value) &&
+        (!filterSpecial.value || (g.informasiPenting?.flags || []).length > 0) &&
+        g.nama.toLowerCase().includes(q)
+    })
+    .sort((a, b) => {
+      const ia = RELASI_SORT_INDEX[a.relasi] ?? 99
+      const ib = RELASI_SORT_INDEX[b.relasi] ?? 99
+      return ia - ib
+    })
 })
 
 const allVisSelected  = computed(() => visRows.value.length > 0 && visRows.value.every(g => store.isSelected(g.id)))
@@ -593,6 +619,13 @@ function setKehadiran(g, val) {
 // guests."informasiPenting" (db/028) — baris lama belum punya field ini,
 // jadi tetap dijaga optional chaining. Objek (bukan cuma ikon) supaya
 // badge-nya bisa dikasih tooltip nama kategorinya.
+function undanganLabel(u) {
+  if (!u || u === 'keduanya') return 'Akad & Resepsi'
+  if (u === 'akad') return 'Akad Nikah'
+  if (u === 'resepsi') return 'Resepsi'
+  return u
+}
+
 function infoPentingIcons(g) {
   const flags = g.informasiPenting?.flags || []
   return INFORMASI_PENTING_OPTIONS.filter(o => flags.includes(o.id))
@@ -915,10 +948,23 @@ onBeforeUnmount(() => {
 /* Border pindah ke pembungkus: baris & panel detailnya satu kesatuan, jadi
    garis pemisah harus antar-TAMU, bukan antara baris & panelnya sendiri. */
 .gh-rowwrap + .gh-rowwrap { border-top: 1px solid var(--line); }
+.gh-special-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--gold-soft); border: 1px solid rgba(205,159,101,.4);
+  border-radius: 12px; padding: 8px 14px; margin-bottom: 12px;
+  font-size: 12.5px; font-weight: 500; color: var(--plum);
+}
+.gh-special-bar button {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 100px;
+  padding: 4px 11px; font-family: 'Jost', sans-serif; font-size: 11.5px; font-weight: 600;
+  color: var(--plum); cursor: pointer;
+}
+.gh-special-bar button:hover { border-color: var(--gold); }
 .gh-trow.sel { background: rgba(129,1,0,.04); }
+.gh-trow.open { background: rgba(240,230,203,.28); }
 .gh-trow.unconfirmed { opacity: .7; }
 
-/* ── Tombol expand + panel detail (isi sama dgn kartu mobile) ── */
+/* ── Tombol expand + panel detail ── */
 .gh-expand-btn {
   width: 28px; height: 28px; padding: 0; border: none; background: transparent;
   display: flex; align-items: center; justify-content: center;
@@ -929,25 +975,48 @@ onBeforeUnmount(() => {
 .gh-expand-btn svg { transition: transform .15s; }
 .gh-expand-btn.open svg { transform: rotate(180deg); }
 
-/* Panel detail sengaja DATAR (bukan kartu) biar nyatu sama barisnya —
-   pembedanya cukup latar ivory, tanpa garis/border/bayangan. */
 .gh-detail-panel {
-  padding: 10px 16px 14px 64px;
+  padding: 14px 20px 16px;
   background: var(--ivory);
+  border-top: 1px dashed var(--line);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 12px;
 }
-.gh-dp-meta { font-size: 12.5px; color: var(--muted); }
+.gh-dp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.gh-dp-meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.gh-dp-mpill {
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  padding: 4px 11px;
+}
+.gh-dp-mpill b { color: var(--plum); font-weight: 600; }
+.gh-dp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.gh-dp-col { display: flex; flex-direction: column; gap: 8px; }
 .gh-dp-lbl {
   font-size: 11px; font-weight: 700; text-transform: uppercase;
   letter-spacing: .04em; color: var(--plum);
 }
 .gh-dp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .gh-dp-chip {
-  font-size: 12px; font-weight: 500; color: var(--ink);
-  background: var(--paper); border: 1px solid var(--line);
-  border-radius: 100px; padding: 4px 10px;
+  font-size: 12px; font-weight: 600; color: var(--plum);
+  background: var(--gold-soft); border: 1px solid rgba(205,159,101,.4);
+  border-radius: 100px; padding: 4px 11px;
 }
 .gh-dp-detail {
   position: relative;
@@ -958,26 +1027,40 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   left: 2px; top: 8px;
-  width: 4px; height: 4px;
+  width: 5px; height: 5px;
   border-radius: 50%;
   background: var(--gold);
 }
 .gh-dp-note {
-  font-size: 12.5px; color: var(--muted); line-height: 1.5;
-  background: var(--paper); border-radius: 8px; padding: 7px 10px;
+  font-size: 12.5px; color: var(--ink); line-height: 1.5;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 11px;
   word-break: break-word;
 }
 .gh-dp-empty { font-size: 12.5px; color: var(--muted); font-style: italic; }
 .gh-dp-edit {
-  align-self: flex-start; margin-top: 2px; padding: 2px 0;
-  background: none; border: none; cursor: pointer;
-  font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 600; color: var(--plum);
+  flex: none;
+  padding: 6px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--plum);
+  transition: background .15s, border-color .15s;
 }
-.gh-dp-edit:hover { text-decoration: underline; }
+.gh-dp-edit:hover { background: var(--gold-soft); border-color: var(--gold); }
 .gh-h-center { text-align: center; }
 .gh-cbx { display: flex; }
 .gh-no { text-align: center; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.gh-name { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Huruf awal tiap kata otomatis kapital lewat CSS (bukan mengubah data) —
+   user tetap bebas mengetik "dimas surya", tampilannya konsisten "Dimas
+   Surya". Sama persis dengan .mg-name di MobileGuestList.vue biar nama
+   tamu kelihatan seragam di PC & HP. capitalize dipilih, BUKAN uppercase
+   penuh: nama panjang jadi susah dibaca kalau kapital semua. */
+.gh-name { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
 
 /* Relasi — badge ringkas (short label, bukan label penuh), lebar ngikutin isi */
 .gh-meta { min-width: 0; overflow: hidden; }

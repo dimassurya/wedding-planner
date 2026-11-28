@@ -3,14 +3,14 @@ export const WEDDING_DATE = '2026-12-20'
 export const META = {
   cpp:             { label: 'Keluarga Pengantin Pria',   short: 'Kel. Pria',    side: 'pria',   group: 'Keluarga', color: '#7090C8', bg: '#0A1D4B', text: '#fff' },
   cpw:             { label: 'Keluarga Pengantin Wanita', short: 'Kel. Wanita',  side: 'wanita', group: 'Keluarga', color: '#F0A8A8', bg: '#B32E33', text: '#fff' },
-  teman_pria:      { label: 'Teman Pengantin Pria',      short: 'Tmn. Pria',    side: 'pria',   group: 'Teman',    color: '#7090C8', bg: '#0A1D4B', text: '#fff' },
+  teman_pria:      { label: 'Teman Pengantin Pria',      short: 'Tmn. Pria',    side: 'pria',   group: 'Teman',    color: '#8AB0E6', bg: '#1E4682', text: '#fff' },
   teman_wanita:    { label: 'Teman Pengantin Wanita',    short: 'Tmn. Wanita',  side: 'wanita', group: 'Teman',    color: '#D08080', bg: '#810100', text: '#fff' },
-  tetangga_pria:   { label: 'Tetangga Pengantin Pria',   short: 'Ttg. Pria',    side: 'pria',   group: 'Tetangga', color: '#7090C8', bg: '#0A1D4B', text: '#fff' },
-  tetangga_wanita: { label: 'Tetangga Pengantin Wanita', short: 'Ttg. Wanita',  side: 'wanita', group: 'Tetangga', color: '#C07080', bg: '#6E151A', text: '#fff' },
+  tetangga_pria:   { label: 'Tetangga Pengantin Pria',   short: 'Ttg. Pria',    side: 'pria',   group: 'Tetangga', color: '#A5C4EB', bg: '#3D6A9E', text: '#fff' },
+  tetangga_wanita: { label: 'Tetangga Pengantin Wanita', short: 'Ttg. Wanita',  side: 'wanita', group: 'Tetangga', color: '#D89AA4', bg: '#9E4756', text: '#fff' },
   lainnya:         { label: 'Lainnya',                   short: 'Lainnya',      side: null,     group: 'Lainnya',  color: '#C4A8A8', bg: '#3A2A2A', text: '#E8D0D0' },
 }
 
-export const ORDER = ['cpp','cpw','teman_pria','teman_wanita','tetangga_pria','tetangga_wanita','lainnya']
+export const ORDER = ['cpp','teman_pria','tetangga_pria','cpw','teman_wanita','tetangga_wanita','lainnya']
 
 // Kehadiran tamu — dipisah dari relasi (siapa dia) dan dari "diundang ke
 // acara apa" (field undangan). "belum" = diundang, belum diputuskan —
@@ -338,8 +338,23 @@ export const WP_TABS = [
   { tab: 'admin',     label: 'Dokumen Nikah' },
   { tab: 'checklist', label: 'Checklist' },
   { tab: 'budget',    label: 'Budget' },
-  { tab: 'keuangan',  label: 'Keuangan' },
+  { tab: 'keuangan',  label: 'Tabungan' },
   { tab: 'timeline',  label: 'Timeline' },
+  { tab: 'rundown',   label: 'Rundown' },
+]
+
+export const RUNDOWN_SESSIONS = ['Lamaran', 'Akad Nikah', 'Resepsi', 'Lainnya']
+
+export const RUNDOWN_TEMPLATE = [
+  { sesi: 'Akad Nikah', jamMulai: '06:00', jamSelesai: '07:30', kegiatan: 'Persiapan & Makeup Pengantin & Keluarga', pic: 'Makeup Artist', lokasi: 'Ruang Rias', catatan: '' },
+  { sesi: 'Akad Nikah', jamMulai: '07:30', jamSelesai: '08:00', kegiatan: 'Kedatangan Keluarga & Tamu VIP', pic: 'Wedding Organizer', lokasi: 'Area Utama', catatan: '' },
+  { sesi: 'Akad Nikah', jamMulai: '08:00', jamSelesai: '08:30', kegiatan: 'Penyambutan Pengantin Pria & Serah Terima', pic: 'MC', lokasi: 'Pintu Masuk', catatan: '' },
+  { sesi: 'Akad Nikah', jamMulai: '08:30', jamSelesai: '09:30', kegiatan: 'Prosesi Akad Nikah & Ijab Kabul', pic: 'MC', lokasi: 'Meja Akad', catatan: 'Siapkan mahar, cincin, dan dokumen KUA' },
+  { sesi: 'Akad Nikah', jamMulai: '09:30', jamSelesai: '10:15', kegiatan: 'Sungkeman & Foto Keluarga Inti', pic: 'Fotografer & Wedding Content Creator', lokasi: 'Pelaminan', catatan: '' },
+  { sesi: 'Resepsi', jamMulai: '11:00', jamSelesai: '11:15', kegiatan: 'Kirab Pengantin Masuk Area Resepsi', pic: 'Wedding Organizer', lokasi: 'Hall Utama', catatan: '' },
+  { sesi: 'Resepsi', jamMulai: '11:15', jamSelesai: '12:30', kegiatan: 'Salam Salaman, Ramah Tamah & Makan Siang', pic: 'Catering', lokasi: 'Pelaminan & Buffet', catatan: '' },
+  { sesi: 'Resepsi', jamMulai: '12:30', jamSelesai: '13:30', kegiatan: 'Sesi Foto Bersama Teman & Rekan Kerja', pic: 'Fotografer & Wedding Content Creator', lokasi: 'Pelaminan', catatan: '' },
+  { sesi: 'Resepsi', jamMulai: '13:30', jamSelesai: '14:00', kegiatan: 'Penutupan Acara & Pengemasan Barang', pic: 'Wedding Organizer', lokasi: 'All Area', catatan: 'Amankan kotak angpao, mahar, dan seserahan' },
 ]
 
 // ── Timeline (halaman read-only) ────────────────────────────────────

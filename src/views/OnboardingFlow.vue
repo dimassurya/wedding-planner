@@ -2,10 +2,8 @@
   <div class="ob-page">
     <div class="ob-card">
       <div class="ob-brand">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#B32E33" stroke="#B32E33" stroke-width="1" stroke-linejoin="round"/>
-        </svg>
-        <span>Wedding Planner</span>
+        <BrandLogo :size="32" />
+        <span>Soulmate Planner</span>
       </div>
 
       <!-- Step indicator -->
@@ -20,7 +18,7 @@
       <!-- Step 1: Data pasangan -->
       <template v-if="step === 1">
         <h2 class="ob-title">Selamat datang!</h2>
-        <p class="ob-desc">Isi data pasangan — bisa diubah kapan saja di tab Home.</p>
+        <p class="ob-desc">Isi data pasangan — bisa diubah kapan saja di tab Home atau Profil.</p>
 
         <div class="ob-form">
           <div class="ob-field">
@@ -78,19 +76,19 @@
       <!-- Step 3: Dana & anggaran -->
       <template v-else>
         <h2 class="ob-title">Dana &amp; Anggaran Pernikahan</h2>
-        <p class="ob-desc">Jadi dasar tab Keuangan buat ngitung apakah dana kamu cukup sampai Hari H. Bisa diubah kapan saja nanti.</p>
+        <p class="ob-desc">Jadi dasar tab Tabungan buat ngitung apakah dana kamu cukup sampai Hari H. Bisa diubah kapan saja nanti.</p>
 
         <div class="ob-form">
           <div class="ob-field">
-            <label>Target Budget Pernikahan</label>
+            <label>Target Dana Pernikahan</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.targetBudget)" placeholder="0" @input="onCurInput($event, 'targetBudget')">
+              <input class="cur" type="text" inputmode="numeric" :value="form.targetBudget ? grp(form.targetBudget) : ''" placeholder="0" @input="onCurInput($event, 'targetBudget')">
             </div>
           </div>
           <div class="ob-field">
             <label>Dana Nikah Saat Ini</label>
             <div class="cur-wrap"><span class="cur-rp">Rp</span>
-              <input class="cur" type="text" inputmode="numeric" :value="grp(form.danaAwal)" placeholder="0" @input="onCurInput($event, 'danaAwal')">
+              <input class="cur" type="text" inputmode="numeric" :value="form.danaAwal ? grp(form.danaAwal) : ''" placeholder="0" @input="onCurInput($event, 'danaAwal')">
             </div>
           </div>
         </div>
@@ -107,6 +105,7 @@
 import { ref, reactive } from 'vue'
 import { useWeddingStore } from '../stores/wedding'
 import { grp, num } from '../utils/index'
+import BrandLogo from '../components/BrandLogo.vue'
 
 const store = useWeddingStore()
 const step  = ref(1)
@@ -130,16 +129,16 @@ function onCurInput(e, field) {
 }
 
 const TEMPLATES = [
-  { key: 'budget',    label: 'Anggaran & Vendor',  hint: 'Daftar item budget pernikahan umum' },
   { key: 'checklist', label: 'Checklist Persiapan', hint: 'To-do list persiapan hari H' },
-  { key: 'admin',     label: 'Administrasi',         hint: 'Daftar syarat & dokumen' },
+  { key: 'admin',     label: 'Dokumen Nikah',       hint: 'Daftar syarat & dokumen KUA' },
 ]
 
-// 'timeline' sengaja dihapus dari daftar template: tab Timeline sekarang
-// read-only & nggak punya data sendiri — tugas berjadwal semuanya hidup
-// di Checklist, lalu otomatis muncul di garis waktu.
+// 'budget' sengaja tidak lagi di-seed otomatis di onboarding: 26 baris
+// kosong sering membingungkan & dobel dengan Vendor/Mahar. User bisa
+// memilih pos tambahan lewat tombol "Ide Pos" di tab Budget.
+// 'timeline' juga tidak punya data sendiri (read-only dari Checklist/Budget).
 const templates = reactive({
-  budget: true, checklist: true, admin: true,
+  budget: false, checklist: true, admin: true,
 })
 
 function done() {

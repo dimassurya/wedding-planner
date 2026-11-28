@@ -20,7 +20,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const PRICE_IDR = 99000
+const PRICE_IDR = 59000
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
