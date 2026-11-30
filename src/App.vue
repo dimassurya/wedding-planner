@@ -170,10 +170,10 @@
 
     <!-- Belum onboarding, ATAU sudah tapi trial habis & belum bayar -->
     <PaymentPage v-else />
-
-    <!-- Di luar gerbang login: tawaran update relevan di kondisi apa pun -->
-    <UpdatePrompt />
     </template>
+
+    <!-- Di luar gerbang login & landing: selalu cek pembaruan SW -->
+    <UpdatePrompt :auto-reload="SITE_MODE === 'landing'" />
   </div>
 </template>
 

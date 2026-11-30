@@ -15,17 +15,22 @@
 </template>
 
 <script setup>
+import { watch } from 'vue'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
+
+const props = defineProps({
+  autoReload: { type: Boolean, default: false },
+})
 
 // Cek pembaruan berkala — app ini sering dibiarkan kebuka berjam-jam,
 // tanpa ini tawaran update baru muncul saat halaman dibuka ulang.
 const CEK_TIAP = 30 * 60 * 1000 // 30 menit
-const JEDA_MIN = 60 * 1000      // throttle: maksimal 1 cek per menit
+const JEDA_MIN = 30 * 1000      // throttle: maksimal 1 cek per 30 detik
 
 const { needRefresh, updateServiceWorker } = useRegisterSW({
   onRegisteredSW(swUrl, registration) {
     if (!registration) return
-    let terakhirCek = Date.now()
+    let terakhirCek = 0
 
     async function cekUpdate() {
       // Jangan cek pas offline — cuma bikin error di console.
@@ -35,6 +40,8 @@ const { needRefresh, updateServiceWorker } = useRegisterSW({
       try { await registration.update() } catch (_) {}
     }
 
+    // Cek langsung saat pertama kali mount agar mobile device langsung deteksi deploy baru.
+    cekUpdate()
     setInterval(cekUpdate, CEK_TIAP)
 
     // PENTING buat HP: app yang sudah di-install hampir selalu "resume
@@ -58,6 +65,12 @@ const reload = () => updateServiceWorker(true)
 // Tutup tawarannya; bakal nongol lagi kalau app dibuka ulang atau pas
 // pengecekan berkala berikutnya masih menemukan versi baru.
 const dismiss = () => { needRefresh.value = false }
+
+watch(needRefresh, (val) => {
+  if (val && props.autoReload) {
+    updateServiceWorker(true)
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
