@@ -775,27 +775,30 @@ function waLink(text) {
   line-height: 1.15;
 }
 .lp-faq-card {
-  border-radius: 18px;
+  border-radius: 16px;
+  padding: 0 !important;
 }
 .lp-faq-btn {
-  padding: 14px 16px;
+  padding: 12px 14px;
 }
 .lp-faq-q {
-  font-size: 15px;
+  font-size: 13.5px;
   line-height: 1.35;
 }
 .lp-faq-a {
-  padding: 0 16px 14px;
-  font-size: 13px;
+  padding: 0 14px 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
 }
 .lp-faq-ico {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 @media (min-width: 640px) {
-  .lp-faq-btn { padding: 18px 24px; }
-  .lp-faq-q { font-size: 18px; }
-  .lp-faq-a { padding: 0 24px 18px; font-size: 14px; }
+  .lp-faq-card { border-radius: 20px; }
+  .lp-faq-btn { padding: 18px 22px; }
+  .lp-faq-q { font-size: 17px; }
+  .lp-faq-a { padding: 0 22px 18px; font-size: 14px; }
   .lp-faq-ico { width: 32px; height: 32px; }
 }
 .lp-app-card {
