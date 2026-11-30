@@ -48,33 +48,33 @@
     <div class="lp-app-frame mb-4 cursor-pointer" @click="nextSim">
       <div class="space-y-2">
         <div class="lp-app-hero">
-          <div class="flex items-center justify-between text-[10px]">
+          <div class="flex items-center justify-between lp-t-xs">
             <span class="lp-hero-kicker">💰 Budget Pernikahan</span>
             <b class="text-gold-light lp-sim-num">{{ simStep === 2 ? '83%' : '61%' }}</b>
           </div>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
             <div class="lp-mini-bar-fill h-full rounded-full" style="background: #CD9F65;" :style="{ width: simStep === 2 ? '83%' : '61%' }"></div>
           </div>
-          <div class="mt-2 grid gap-1 border-t border-white/15 pt-2 text-center text-[9px]" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
-            <div><b class="block text-[10px] text-white">Rp114,5jt</b><span class="text-white/70">Total Biaya</span></div>
-            <div><b class="block text-[10px] text-white lp-sim-num">{{ simStep === 2 ? 'Rp95,0jt' : 'Rp69,5jt' }}</b><span class="text-white/70">Sudah Dibayar</span></div>
-            <div><b class="block text-[10px] lp-sim-num" style="color: #F0E6CB;">{{ simStep === 2 ? 'Rp19,5jt' : 'Rp45,0jt' }}</b><span class="text-white/70">Sisa Tagihan</span></div>
+          <div class="mt-2 grid gap-1 border-t border-white/15 pt-2 text-center lp-t-xxs" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div><b class="block lp-t-stat text-white">Rp114,5jt</b><span class="text-white/70">Total Biaya</span></div>
+            <div><b class="block lp-t-stat text-white lp-sim-num">{{ simStep === 2 ? 'Rp95,0jt' : 'Rp69,5jt' }}</b><span class="text-white/70">Sudah Dibayar</span></div>
+            <div><b class="block lp-t-stat lp-sim-num" style="color: #F0E6CB;">{{ simStep === 2 ? 'Rp19,5jt' : 'Rp45,0jt' }}</b><span class="text-white/70">Sisa Tagihan</span></div>
           </div>
         </div>
         <div class="lp-app-card" :class="{ 'lp-card-active': simStep >= 1 }">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-semibold" style="color: #240808;">
+          <div class="flex items-center justify-between gap-2 lp-t-title font-semibold" style="color: #240808;">
             <span class="min-w-0 truncate">Dapur Nusantara (Catering)</span>
-            <div class="flex shrink-0 items-center gap-1.5">
+            <div class="flex shrink-0 items-center gap-1">
               <span class="lp-mini-pill" :class="simStep === 2 ? 'lp-st-ok' : 'lp-st-warn'">{{ simStep === 2 ? '✓ Lunas' : 'DP / Cicilan' }}</span>
               <span class="lp-chev" :class="{ open: simStep >= 1 }">⌄</span>
             </div>
           </div>
-          <div class="mt-1 flex items-center justify-between gap-2 text-[9.5px]" style="color: #9C7575;">
+          <div class="mt-1 flex items-center justify-between gap-2 lp-t-xs" style="color: #9C7575;">
             <span class="lp-mini-tag text-white" style="background: #0A1D4B;">DARI VENDOR</span>
             <span class="font-semibold" style="color: #6E151A;">Rp45,5jt</span>
           </div>
           <div class="lp-dropdown-body" :class="{ open: simStep >= 1 }">
-            <div class="mt-2 space-y-1 border-t pt-1.5 text-[9.5px]" style="border-color: #EFE8DD;">
+            <div class="mt-2 space-y-1 border-t pt-1.5 lp-t-xs" style="border-color: #EFE8DD;">
               <div class="flex items-center justify-between"><span style="color: #9C7575;">DP 1 · 01 Jun</span><span class="font-semibold" style="color: #2B5010;">Rp20,0jt ✓</span></div>
               <div class="flex items-center justify-between">
                 <span style="color: #9C7575;">Pelunasan · 14 Jul</span>
@@ -87,11 +87,11 @@
           </div>
         </div>
         <div class="lp-app-card">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-semibold" style="color: #240808;">
+          <div class="flex items-center justify-between gap-2 lp-t-title font-semibold" style="color: #240808;">
             <span class="min-w-0 truncate">Cerita Senja Photo</span>
             <span class="lp-mini-pill lp-st-ok">✓ Lunas</span>
           </div>
-          <div class="mt-1 flex items-center justify-between text-[9.5px]" style="color: #9C7575;">
+          <div class="mt-1 flex items-center justify-between lp-t-xs" style="color: #9C7575;">
             <span class="lp-mini-tag text-white" style="background: #0A1D4B;">DARI VENDOR</span>
             <span class="font-semibold" style="color: #6E151A;">Rp9,5jt</span>
           </div>
@@ -113,40 +113,40 @@
               {{ simStep === 0 ? 'Target Rp150jt' : simStep === 1 ? '+Rp3,0jt Masuk ✓' : '−Rp8,5jt Bayar DP' }}
             </span>
           </div>
-          <p class="mt-0.5 font-display text-2xl font-bold lp-sim-num" style="color: #F0E6CB;">
+          <p class="mt-0.5 font-display lp-t-hero-val font-bold lp-sim-num" style="color: #F0E6CB;">
             {{ simStep === 0 ? 'Rp96.000.000' : simStep === 1 ? 'Rp99.000.000' : 'Rp90.500.000' }}
           </p>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
             <div class="lp-mini-bar-fill h-full rounded-full" style="background: #CD9F65;" :style="{ width: simStep === 0 ? '64%' : simStep === 1 ? '66%' : '60%' }"></div>
           </div>
-          <div class="mt-1 flex justify-between text-[9px] text-white/80">
+          <div class="mt-1 flex justify-between lp-t-xxs text-white/80">
             <span>{{ simStep === 0 ? '64%' : simStep === 1 ? '66%' : '60%' }} dari target Rp150jt</span>
             <span>{{ simStep === 0 ? 'Sisa Rp54jt' : simStep === 1 ? 'Sisa Rp51jt' : 'Sisa Rp59,5jt' }}</span>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
           <div class="lp-app-card" :class="{ 'lp-card-active': simStep === 1 }">
-            <p class="text-[11px] font-bold" style="color: #2B5010;">{{ simStep >= 1 ? '+ Rp107,5jt' : '+ Rp104,5jt' }}</p>
-            <p class="text-[9px]" style="color: #9C7575;">Total Dana Masuk</p>
+            <p class="lp-t-title font-bold" style="color: #2B5010;">{{ simStep >= 1 ? '+ Rp107,5jt' : '+ Rp104,5jt' }}</p>
+            <p class="lp-t-xxs" style="color: #9C7575;">Total Dana Masuk</p>
           </div>
           <div class="lp-app-card" :class="{ 'lp-card-active': simStep === 2 }">
-            <p class="text-[11px] font-bold" style="color: #9C1F24;">{{ simStep === 2 ? '− Rp17,0jt' : '− Rp8,5jt' }}</p>
-            <p class="text-[9px]" style="color: #9C7575;">Total Dana Keluar</p>
+            <p class="lp-t-title font-bold" style="color: #9C1F24;">{{ simStep === 2 ? '− Rp17,0jt' : '− Rp8,5jt' }}</p>
+            <p class="lp-t-xxs" style="color: #9C7575;">Total Dana Keluar</p>
           </div>
         </div>
         <div class="lp-app-card flex items-center justify-between gap-2" :class="{ 'lp-card-active': simStep === 1 }">
           <div class="min-w-0">
-            <p class="truncate text-[11px] font-medium" style="color: #240808;">{{ simStep >= 1 ? 'Setoran baru — Dinda' : 'Setoran rutin — Raka' }}</p>
-            <p class="text-[9px]" style="color: #9C7575;">{{ simStep >= 1 ? 'Baru saja · Tabungan Bersama' : 'Hari ini' }}</p>
+            <p class="truncate lp-t-title font-medium" style="color: #240808;">{{ simStep >= 1 ? 'Setoran baru — Dinda' : 'Setoran rutin — Raka' }}</p>
+            <p class="lp-t-xxs" style="color: #9C7575;">{{ simStep >= 1 ? 'Baru saja · Tabungan Bersama' : 'Hari ini' }}</p>
           </div>
-          <span class="shrink-0 text-[11px] font-bold" style="color: #2B5010;">+Rp3,0jt</span>
+          <span class="shrink-0 lp-t-title font-bold" style="color: #2B5010;">+Rp3,0jt</span>
         </div>
         <div class="lp-app-card flex items-center justify-between gap-2" :class="{ 'lp-card-active': simStep === 2 }">
           <div class="min-w-0">
-            <p class="truncate text-[11px] font-medium" style="color: #240808;">{{ simStep === 2 ? 'DP 2 Catering (Auto-Potong)' : 'DP 1 Catering Nusantara' }}</p>
-            <p class="text-[9px]" style="color: #9C7575;">Terhubung ke Budget</p>
+            <p class="truncate lp-t-title font-medium" style="color: #240808;">{{ simStep === 2 ? 'DP 2 Catering (Auto-Potong)' : 'DP 1 Catering Nusantara' }}</p>
+            <p class="lp-t-xxs" style="color: #9C7575;">Terhubung ke Budget</p>
           </div>
-          <span class="shrink-0 text-[11px] font-bold" style="color: #9C1F24;">−Rp8,5jt</span>
+          <span class="shrink-0 lp-t-title font-bold" style="color: #9C1F24;">−Rp8,5jt</span>
         </div>
       </div>
     </div>
@@ -159,14 +159,14 @@
     <div class="lp-app-frame mb-4 cursor-pointer" @click="nextSim">
       <div class="space-y-2">
         <div class="lp-app-hero">
-          <div class="flex items-center justify-between gap-2 text-[10px]">
+          <div class="flex items-center justify-between gap-2 lp-t-xs">
             <span class="lp-hero-kicker">✅ Checklist Persiapan</span>
             <span class="lp-mini-hero-pill">📄 Export PDF</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
             <div class="lp-mini-bar-fill h-full rounded-full" style="background: #CD9F65;" :style="{ width: simStep >= 1 ? '71%' : '68%' }"></div>
           </div>
-          <div class="mt-1.5 flex justify-between text-[9px] text-white/85">
+          <div class="mt-1.5 flex justify-between lp-t-xxs text-white/85">
             <span>{{ simStep >= 1 ? '71%' : '68%' }} tugas selesai</span>
             <span>{{ simStep >= 1 ? '22 / 31 Tugas' : '21 / 31 Tugas' }}</span>
           </div>
@@ -174,23 +174,23 @@
         <div class="flex items-center gap-1.5">
           <span class="lp-mini-chip" :class="{ active: simStep === 0 }">Semua</span>
           <span class="lp-mini-chip" :class="{ active: simStep >= 1 }">🔥 Minggu Ini</span>
-          <span class="ml-auto text-[9px] font-semibold" style="color: #2B5010;" v-if="simStep === 2">+1 Selesai ✓</span>
+          <span class="ml-auto lp-t-xxs font-semibold" style="color: #2B5010;" v-if="simStep === 2">+1 Selesai ✓</span>
         </div>
         <div class="space-y-1.5">
           <div class="lp-app-card flex items-center gap-2">
             <span class="lp-chk done">✓</span>
-            <span class="min-w-0 flex-1 truncate text-[11px] line-through" style="color: #9C7575;">Booking venue akad &amp; resepsi</span>
-            <span class="shrink-0 text-[9px]" style="color: #9C7575;">Selesai</span>
+            <span class="min-w-0 flex-1 truncate lp-t-title line-through" style="color: #9C7575;">Booking venue akad &amp; resepsi</span>
+            <span class="shrink-0 lp-t-xxs" style="color: #9C7575;">Selesai</span>
           </div>
           <div class="lp-app-card flex items-center gap-2" :class="{ 'lp-card-active': simStep >= 1 }">
             <span class="lp-chk" :class="{ done: simStep >= 1 }">{{ simStep >= 1 ? '✓' : '' }}</span>
-            <span class="min-w-0 flex-1 truncate text-[11px] transition-all duration-300" :class="simStep >= 1 ? 'line-through' : ''" :style="{ color: simStep >= 1 ? '#9C7575' : '#240808' }">Fitting busana pengantin</span>
-            <span class="shrink-0 text-[9px] font-semibold" :style="{ color: simStep >= 1 ? '#2B5010' : '#6E151A' }">{{ simStep >= 1 ? 'Selesai ✓' : 'H-90' }}</span>
+            <span class="min-w-0 flex-1 truncate lp-t-title transition-all duration-300" :class="simStep >= 1 ? 'line-through' : ''" :style="{ color: simStep >= 1 ? '#9C7575' : '#240808' }">Fitting busana pengantin</span>
+            <span class="shrink-0 lp-t-xxs font-semibold" :style="{ color: simStep >= 1 ? '#2B5010' : '#6E151A' }">{{ simStep >= 1 ? 'Selesai ✓' : 'H-90' }}</span>
           </div>
           <div class="lp-app-card flex items-center gap-2">
             <span class="lp-chk"></span>
-            <span class="min-w-0 flex-1 truncate text-[11px]" style="color: #240808;">Urus berkas KUA (N1–N4)</span>
-            <span class="shrink-0 text-[9px] font-semibold" style="color: #6E151A;">H-30</span>
+            <span class="min-w-0 flex-1 truncate lp-t-title" style="color: #240808;">Urus berkas KUA (N1–N4)</span>
+            <span class="shrink-0 lp-t-xxs font-semibold" style="color: #6E151A;">H-30</span>
           </div>
         </div>
       </div>
@@ -217,28 +217,28 @@
         <div class="space-y-1.5">
           <div class="lp-app-card flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="truncate text-[11px] font-semibold" style="color: #240808;">Bpk. Hendra Wijaya (4 org)</p>
-              <p class="text-[9px]" style="color: #9C7575;">Kel. Pria · ⭐ VIP</p>
+              <p class="truncate lp-t-title font-semibold" style="color: #240808;">Bpk. Hendra Wijaya (4 org)</p>
+              <p class="lp-t-xxs" style="color: #9C7575;">Kel. Pria · ⭐ VIP</p>
             </div>
             <span class="lp-mini-pill lp-st-ok">Hadir</span>
           </div>
           <div class="lp-app-card flex items-center justify-between gap-2" :class="{ 'lp-card-active': simStep === 2 }">
             <div class="min-w-0">
-              <p class="truncate text-[11px] font-semibold" style="color: #240808;">Bpk. Santoso (Ketua RT)</p>
-              <p class="text-[9px]" style="color: #9C7575;">Ttg. Pria · Tidak Hadir</p>
+              <p class="truncate lp-t-title font-semibold" style="color: #240808;">Bpk. Santoso (Ketua RT)</p>
+              <p class="lp-t-xxs" style="color: #9C7575;">Ttg. Pria · Tidak Hadir</p>
             </div>
             <span class="lp-mini-pill" style="background: #E3E8F2; color: #0A1D4B;">🎁 Hampers</span>
           </div>
           <div class="lp-app-card" :class="{ 'lp-card-active': simStep >= 1 }">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <p class="truncate text-[11px] font-semibold" style="color: #240808;">Arif Pratama &amp; Pasangan</p>
-                <p class="text-[9px]" style="color: #9C7575;">Tmn. Pria · 2 Kursi</p>
+                <p class="truncate lp-t-title font-semibold" style="color: #240808;">Arif Pratama &amp; Pasangan</p>
+                <p class="lp-t-xxs" style="color: #9C7575;">Tmn. Pria · 2 Kursi</p>
               </div>
               <span class="lp-mini-pill" :class="simStep >= 1 ? 'lp-st-ok' : 'lp-st-warn'">{{ simStep >= 1 ? 'Hadir ✓' : 'Belum Konfirmasi' }}</span>
             </div>
             <div class="lp-dropdown-body" :class="{ open: simStep >= 1 }">
-              <p class="mt-1.5 border-t pt-1 text-[9px] font-medium" style="border-color: #EFE8DD; color: #2B5010;">✓ Estimasi porsi catering &amp; kursi otomatis +2</p>
+              <p class="mt-1.5 border-t pt-1 lp-t-xxs font-medium" style="border-color: #EFE8DD; color: #2B5010;">✓ Estimasi porsi catering &amp; kursi otomatis +2</p>
             </div>
           </div>
         </div>
@@ -257,27 +257,27 @@
             <span class="lp-hero-kicker">📅 Timeline Menuju Hari H</span>
             <span class="lp-mini-hero-pill">{{ simStep === 0 ? 'Budget' : simStep === 1 ? 'Checklist' : 'Vendor' }}</span>
           </div>
-          <p class="mt-1 text-[9px] text-white/75">Otomatis gabungkan Checklist, Jatuh Tempo DP &amp; Vendor</p>
+          <p class="mt-1 lp-t-xxs text-white/75">Otomatis gabungkan Checklist, Jatuh Tempo DP &amp; Vendor</p>
         </div>
         <div class="space-y-1.5">
           <div class="lp-app-card flex items-center gap-2" :class="{ 'lp-card-active': simStep === 0 }">
-            <span class="w-10 shrink-0 text-[10px] font-bold" style="color: #6E151A;">14 Jul</span>
-            <span class="min-w-0 flex-1 truncate text-[11px] font-medium" style="color: #240808;">DP Catering Nusantara</span>
+            <span class="w-10 shrink-0 lp-t-xs font-bold" style="color: #6E151A;">14 Jul</span>
+            <span class="min-w-0 flex-1 truncate lp-t-title font-medium" style="color: #240808;">DP Catering Nusantara</span>
             <span class="lp-mini-pill lp-st-warn">Pembayaran</span>
           </div>
           <div class="lp-app-card flex items-center gap-2" :class="{ 'lp-card-active': simStep === 1 }">
-            <span class="w-10 shrink-0 text-[10px] font-bold" style="color: #6E151A;">20 Jul</span>
-            <span class="min-w-0 flex-1 truncate text-[11px] font-medium" style="color: #240808;">Urus Surat N1–N4 KUA</span>
+            <span class="w-10 shrink-0 lp-t-xs font-bold" style="color: #6E151A;">20 Jul</span>
+            <span class="min-w-0 flex-1 truncate lp-t-title font-medium" style="color: #240808;">Urus Surat N1–N4 KUA</span>
             <span class="lp-mini-pill" style="background: rgba(110, 21, 26, 0.1); color: #6E151A;">Checklist</span>
           </div>
           <div class="lp-app-card flex items-center gap-2" :class="{ 'lp-card-active': simStep === 2 }">
-            <span class="w-10 shrink-0 text-[10px] font-bold" style="color: #6E151A;">05 Agu</span>
-            <span class="min-w-0 flex-1 truncate text-[11px] font-medium" style="color: #240808;">Pelunasan Grand Ballroom</span>
+            <span class="w-10 shrink-0 lp-t-xs font-bold" style="color: #6E151A;">05 Agu</span>
+            <span class="min-w-0 flex-1 truncate lp-t-title font-medium" style="color: #240808;">Pelunasan Grand Ballroom</span>
             <span class="lp-mini-pill" style="background: #E3E8F2; color: #0A1D4B;">Vendor</span>
           </div>
           <div class="lp-app-card flex items-center gap-2">
-            <span class="w-10 shrink-0 text-[10px] font-bold" style="color: #6E151A;">18 Agu</span>
-            <span class="min-w-0 flex-1 truncate text-[11px] font-medium" style="color: #240808;">Fitting Busana Pengantin</span>
+            <span class="w-10 shrink-0 lp-t-xs font-bold" style="color: #6E151A;">18 Agu</span>
+            <span class="min-w-0 flex-1 truncate lp-t-title font-medium" style="color: #240808;">Fitting Busana Pengantin</span>
             <span class="lp-mini-pill" style="background: rgba(110, 21, 26, 0.1); color: #6E151A;">Checklist</span>
           </div>
         </div>
@@ -292,14 +292,14 @@
     <div class="lp-app-frame mb-4 cursor-pointer" @click="nextSim">
       <div class="space-y-2">
         <div class="lp-app-hero">
-          <div class="flex items-center justify-between text-[10px]">
+          <div class="flex items-center justify-between lp-t-xs">
             <span class="lp-hero-kicker">💍 Persiapan Vendor</span>
             <b class="text-gold-light lp-sim-num">{{ simStep === 2 ? '83%' : '67%' }}</b>
           </div>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
             <div class="lp-mini-bar-fill h-full rounded-full" style="background: #CD9F65;" :style="{ width: simStep === 2 ? '83%' : '67%' }"></div>
           </div>
-          <div class="mt-1.5 flex justify-between text-[9px] text-white/80">
+          <div class="mt-1.5 flex justify-between lp-t-xxs text-white/80">
             <span>{{ simStep === 2 ? '5 dari 6 kategori selesai' : '4 dari 6 kategori selesai' }}</span>
             <b class="lp-sim-num" style="color: #F0E6CB;">{{ simStep === 2 ? 'Rp 93,0jt' : 'Rp 85,0jt' }}</b>
           </div>
@@ -307,31 +307,31 @@
         <div class="space-y-1.5">
           <div class="lp-app-card">
             <div class="flex items-center justify-between gap-2">
-              <span class="min-w-0 truncate text-[11px] font-semibold" style="color: #240808;">🏛️ The Grand Ballroom</span>
+              <span class="min-w-0 truncate lp-t-title font-semibold" style="color: #240808;">🏛️ The Grand Ballroom</span>
               <span class="lp-mini-pill lp-st-ok">✓ Dipakai</span>
             </div>
-            <p class="mt-0.5 text-[9px]" style="color: #9C7575;">Venue · Rp 30.000.000 · 400 pax</p>
+            <p class="mt-0.5 lp-t-xxs" style="color: #9C7575;">Venue · Rp 30.000.000 · 400 pax</p>
           </div>
           <div class="lp-app-card">
             <div class="flex items-center justify-between gap-2">
-              <span class="min-w-0 truncate text-[11px] font-semibold" style="color: #240808;">🌸 Bloom &amp; Co. Decor</span>
+              <span class="min-w-0 truncate lp-t-title font-semibold" style="color: #240808;">🌸 Bloom &amp; Co. Decor</span>
               <span class="lp-mini-pill" style="background: #E3E8F2; color: #0A1D4B;">🔗 Included</span>
             </div>
-            <p class="mt-0.5 text-[9px]" style="color: #9C7575;">Dekorasi · Included dari Venue</p>
+            <p class="mt-0.5 lp-t-xxs" style="color: #9C7575;">Dekorasi · Included dari Venue</p>
           </div>
           <div class="lp-app-card" :class="{ 'lp-card-active': simStep >= 1 }">
             <div class="flex items-center justify-between gap-2">
-              <span class="min-w-0 truncate text-[11px] font-semibold" style="color: #240808;">💄 Ayla Makeup Artist</span>
+              <span class="min-w-0 truncate lp-t-title font-semibold" style="color: #240808;">💄 Ayla Makeup Artist</span>
               <span class="lp-mini-pill" :class="simStep === 2 ? 'lp-st-ok' : 'lp-st-warn'">
                 {{ simStep === 2 ? '✓ Dipakai' : '⭐ Dipertimbangkan ⌄' }}
               </span>
             </div>
-            <div class="mt-0.5 flex items-center justify-between gap-2 text-[9px]" style="color: #9C7575;">
+            <div class="mt-0.5 flex items-center justify-between gap-2 lp-t-xxs" style="color: #9C7575;">
               <span>MUA · Rp 8.000.000</span>
               <span v-if="simStep === 2" class="font-bold" style="color: #2B5010;">↗ Auto-Masuk Budget</span>
             </div>
             <div class="lp-dropdown-body" :class="{ open: simStep === 1 }">
-              <div class="mt-1.5 flex items-center gap-1 border-t pt-1.5 text-[8.5px]" style="border-color: #EFE8DD;">
+              <div class="mt-1.5 flex flex-wrap items-center gap-1 border-t pt-1.5 lp-t-xxs" style="border-color: #EFE8DD;">
                 <span class="rounded px-1.5 py-0.5 font-semibold" style="background: #EBF5E6; color: #2B5010; outline: 1.5px solid #2B5010;">✓ Dipakai</span>
                 <span class="rounded px-1.5 py-0.5" style="background: #FDF3DF; color: #8C6214;">⭐ Dipertimbangkan</span>
                 <span class="rounded px-1.5 py-0.5" style="background: #E3E8F2; color: #0A1D4B;">Included</span>
@@ -350,26 +350,26 @@
     <div class="lp-app-frame mb-4 cursor-pointer" @click="nextSim">
       <div class="space-y-2">
         <div class="lp-app-hero">
-          <div class="flex items-center justify-between gap-2 text-[10px]">
+          <div class="flex items-center justify-between gap-2 lp-t-xs">
             <span class="lp-hero-kicker">📄 Dokumen Nikah</span>
             <span class="lp-mini-hero-pill" :class="{ 'lp-pill-pop': simStep === 2 }">{{ simStep === 2 ? '✓ Siap Export PDF' : '📄 Export PDF' }}</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
             <div class="lp-mini-bar-fill h-full rounded-full" style="background: #CD9F65;" :style="{ width: simStep >= 1 ? '83%' : '67%' }"></div>
           </div>
-          <div class="mt-1.5 flex justify-between text-[9px] text-white/85">
+          <div class="mt-1.5 flex justify-between lp-t-xxs text-white/85">
             <span>{{ simStep >= 1 ? '83%' : '67%' }} syarat lengkap</span>
             <span>{{ simStep >= 1 ? '5 / 6 Berkas' : '4 / 6 Berkas' }}</span>
           </div>
         </div>
         <div class="space-y-1.5">
-          <div class="lp-app-card flex items-center justify-between gap-2"><span class="min-w-0 truncate text-[11px]" style="color: #240808;">N1 — Surat Pengantar Nikah</span><span class="lp-mini-pill lp-st-ok">✓ Lengkap</span></div>
-          <div class="lp-app-card flex items-center justify-between gap-2"><span class="min-w-0 truncate text-[11px]" style="color: #240808;">KTP &amp; Kartu Keluarga</span><span class="lp-mini-pill lp-st-ok">✓ Lengkap</span></div>
+          <div class="lp-app-card flex items-center justify-between gap-2"><span class="min-w-0 truncate lp-t-title" style="color: #240808;">N1 — Surat Pengantar Nikah</span><span class="lp-mini-pill lp-st-ok">✓ Lengkap</span></div>
+          <div class="lp-app-card flex items-center justify-between gap-2"><span class="min-w-0 truncate lp-t-title" style="color: #240808;">KTP &amp; Kartu Keluarga</span><span class="lp-mini-pill lp-st-ok">✓ Lengkap</span></div>
           <div class="lp-app-card flex items-center justify-between gap-2" :class="{ 'lp-card-active': simStep >= 1 }">
-            <span class="min-w-0 truncate text-[11px]" style="color: #240808;">Surat Numpang Nikah</span>
+            <span class="min-w-0 truncate lp-t-title" style="color: #240808;">Surat Numpang Nikah</span>
             <span class="lp-mini-pill" :class="simStep >= 1 ? 'lp-st-ok' : 'lp-st-warn'">{{ simStep >= 1 ? '✓ Lengkap' : 'Belum' }}</span>
           </div>
-          <div class="lp-app-card flex items-center justify-between gap-2"><span class="min-w-0 truncate text-[11px]" style="color: #240808;">Sertifikat Imunisasi TT</span><span class="lp-mini-pill lp-st-warn">Belum</span></div>
+          <div class="lp-app-card flex items-center justify-between gap-2"><span class="min-w-0 truncate lp-t-title" style="color: #240808;">Sertifikat Imunisasi TT</span><span class="lp-mini-pill lp-st-warn">Belum</span></div>
         </div>
       </div>
     </div>
@@ -382,29 +382,29 @@
     <div class="lp-app-frame mb-4 cursor-pointer" @click="nextSim">
       <div class="space-y-2">
         <div class="lp-app-hero">
-          <div class="flex items-center justify-between gap-2 text-[10px]">
+          <div class="flex items-center justify-between gap-2 lp-t-xs">
             <span class="lp-hero-kicker">💍 Mahar &amp; Seserahan</span>
             <span class="lp-mini-hero-pill">{{ simStep === 2 ? '🔗 Masuk Budget' : '📄 Export PDF' }}</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
             <div class="lp-mini-bar-fill h-full rounded-full" style="background: #CD9F65;" :style="{ width: simStep >= 1 ? '75%' : '50%' }"></div>
           </div>
-          <div class="mt-1.5 flex justify-between text-[9px] text-white/85">
+          <div class="mt-1.5 flex justify-between lp-t-xxs text-white/85">
             <span>{{ simStep >= 1 ? '75%' : '50%' }} persiapan selesai</span>
             <span>Total Rp18,5jt</span>
           </div>
         </div>
         <div class="space-y-1.5">
           <div class="lp-app-card flex items-center justify-between gap-2">
-            <div class="min-w-0"><p class="lp-mini-kicker" style="color: #9C7575;">Mahar</p><p class="truncate text-[11px] font-medium" style="color: #240808;">Alat Salat &amp; Logam Mulia 10gr</p></div>
+            <div class="min-w-0"><p class="lp-mini-kicker" style="color: #9C7575;">Mahar</p><p class="truncate lp-t-title font-medium" style="color: #240808;">Alat Salat &amp; Logam Mulia 10gr</p></div>
             <span class="lp-mini-pill lp-st-ok">✓ Siap</span>
           </div>
           <div class="lp-app-card flex items-center justify-between gap-2">
-            <div class="min-w-0"><p class="lp-mini-kicker" style="color: #9C7575;">Seserahan</p><p class="truncate text-[11px] font-medium" style="color: #240808;">Kain Batik &amp; Kebaya (7 Box)</p></div>
+            <div class="min-w-0"><p class="lp-mini-kicker" style="color: #9C7575;">Seserahan</p><p class="truncate lp-t-title font-medium" style="color: #240808;">Kain Batik &amp; Kebaya (7 Box)</p></div>
             <span class="lp-mini-pill lp-st-ok">✓ Siap</span>
           </div>
           <div class="lp-app-card flex items-center justify-between gap-2" :class="{ 'lp-card-active': simStep >= 1 }">
-            <div class="min-w-0"><p class="lp-mini-kicker" style="color: #9C7575;">Seserahan</p><p class="truncate text-[11px] font-medium" style="color: #240808;">Kosmetik &amp; Parfum</p></div>
+            <div class="min-w-0"><p class="lp-mini-kicker" style="color: #9C7575;">Seserahan</p><p class="truncate lp-t-title font-medium" style="color: #240808;">Kosmetik &amp; Parfum</p></div>
             <span class="lp-mini-pill" :class="simStep >= 1 ? 'lp-st-ok' : 'lp-st-warn'">{{ simStep >= 1 ? '✓ Siap' : 'Proses' }}</span>
           </div>
         </div>
@@ -414,27 +414,28 @@
     <p class="mt-2.5 text-sm leading-relaxed text-ink/65">Daftar mahar, seserahan, dan souvenir tersusun rapi — otomatis terhubung ke Budget &amp; bisa Export PDF.</p>
   </article>
 
-  <!-- 9. Home & Kolaborasi Berdua -->
+  <!-- 9. Home & Kolaborasi Berdua (1:1 dengan Live Home di LandingAppPreview) -->
   <article class="lp-fitur-card group card flex flex-col transition duration-300 hover:-translate-y-1 hover:shadow-glow">
     <div class="lp-app-frame mb-4 cursor-pointer" @click="nextSim">
       <div class="space-y-2">
         <div class="lp-app-hero flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p class="lp-mini-kicker" style="color: #F0E6CB;">Hari Bahagia</p>
-            <p class="font-script text-xl leading-tight" style="color: #F0E6CB;">Raka &amp; Dinda</p>
-            <p class="text-[9px] text-white/75">Minggu, 21 Mar 2027</p>
+            <p class="lp-hero-kicker">Hari Bahagia</p>
+            <p class="lp-hm-script">Raka &amp; Dinda</p>
+            <p class="lp-t-xxs text-white/85">Minggu, 21 Mar 2027</p>
+            <p class="lp-t-xxs text-white/65">08.00 – 14.00 · Akad &amp; Resepsi</p>
           </div>
-          <div class="shrink-0 rounded-xl border border-white/25 bg-white/10 px-2.5 py-1.5 text-center">
+          <div class="lp-hm-count-box shrink-0 text-center">
             <b class="lp-mini-num" style="color: #F0E6CB;">112</b>
             <span class="lp-mini-sub text-white/80">hari lagi</span>
           </div>
         </div>
         <div class="lp-app-card flex items-center justify-between gap-2" :class="{ 'lp-card-active': simStep > 0 }">
           <div class="flex min-w-0 items-center gap-2">
-            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-lg text-xs" style="background: rgba(179, 46, 51, 0.12); color: #B32E33;">♥</span>
+            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-lg lp-t-title" style="background: rgba(179, 46, 51, 0.12); color: #B32E33;">♥</span>
             <div class="min-w-0">
-              <p class="truncate text-[11px] font-semibold" style="color: #240808;">Pasangan Aktif</p>
-              <p class="truncate text-[9px]" style="color: #9C7575;">
+              <p class="truncate lp-t-title font-semibold" style="color: #240808;">Pasangan Aktif</p>
+              <p class="truncate lp-t-xxs" style="color: #9C7575;">
                 {{ simStep === 0 ? 'Terhubung dengan Dinda' : simStep === 1 ? 'Dinda mencentang Fitting ✓' : 'Raka update DP Catering ✓' }}
               </p>
             </div>
@@ -442,8 +443,14 @@
           <span class="lp-mini-pill lp-st-ok inline-flex items-center gap-1"><span class="lp-pulse-dot"></span>Realtime</span>
         </div>
         <div class="lp-app-card">
-          <p class="text-[9px] font-bold uppercase" style="color: #9C7575;">Perlu Perhatian</p>
-          <p class="mt-0.5 text-[10px]" style="color: #2B5010;">✨ Aman! Tidak ada yang mendesak — persiapan masih di jalurnya.</p>
+          <div class="flex items-center justify-between lp-t-xs font-semibold" style="color: #240808;">
+            <span>Progress Persiapan</span>
+            <b style="color: #6E151A;">{{ simStep === 2 ? '71%' : '68%' }}</b>
+          </div>
+          <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full" style="background: #EDEBDD;">
+            <div class="lp-mini-bar-fill h-full rounded-full" style="background: #CD9F65;" :style="{ width: simStep === 2 ? '71%' : '68%' }"></div>
+          </div>
+          <p class="mt-1.5 lp-t-xxs" style="color: #2B5010;">✨ Aman! Tidak ada yang mendesak — persiapan masih di jalurnya.</p>
         </div>
       </div>
     </div>
@@ -456,7 +463,7 @@
     <div class="lp-app-frame mb-4 cursor-pointer" @click="nextSim">
       <div class="space-y-2">
         <div class="lp-app-hero">
-          <div class="flex items-center justify-between text-[10px]">
+          <div class="flex items-center justify-between lp-t-xs">
             <span class="lp-hero-kicker">⏱ Rundown Acara Hari H</span>
           </div>
           <div class="mt-1.5 flex flex-wrap gap-1.5">
@@ -466,18 +473,18 @@
         </div>
         <div class="space-y-1.5">
           <div class="lp-app-card flex items-center gap-2">
-            <span class="w-9 shrink-0 text-[11px] font-bold" style="color: #6E151A;">07.00</span>
-            <div class="min-w-0 flex-1"><p class="truncate text-[11px] font-medium" style="color: #240808;">Make Up &amp; Busana</p><p class="truncate text-[9px]" style="color: #9C7575;">Persiapan · MUA &amp; WO</p></div>
+            <span class="w-9 shrink-0 lp-t-title font-bold" style="color: #6E151A;">07.00</span>
+            <div class="min-w-0 flex-1"><p class="truncate lp-t-title font-medium" style="color: #240808;">Make Up &amp; Busana</p><p class="truncate lp-t-xxs" style="color: #9C7575;">Persiapan · MUA &amp; WO</p></div>
             <span class="lp-mini-pill lp-st-ok">✓ Selesai</span>
           </div>
           <div class="lp-app-card flex items-center gap-2">
-            <span class="w-9 shrink-0 text-[11px] font-bold" style="color: #6E151A;">08.00</span>
-            <div class="min-w-0 flex-1"><p class="truncate text-[11px] font-medium" style="color: #240808;">Prosesi Akad &amp; Ijab Qabul</p><p class="truncate text-[9px]" style="color: #9C7575;">Akad Nikah · Penghulu &amp; MC</p></div>
+            <span class="w-9 shrink-0 lp-t-title font-bold" style="color: #6E151A;">08.00</span>
+            <div class="min-w-0 flex-1"><p class="truncate lp-t-title font-medium" style="color: #240808;">Prosesi Akad &amp; Ijab Qabul</p><p class="truncate lp-t-xxs" style="color: #9C7575;">Akad Nikah · Penghulu &amp; MC</p></div>
             <span class="lp-mini-pill lp-st-ok">✓ Selesai</span>
           </div>
           <div class="lp-app-card flex items-center gap-2" :class="{ 'lp-card-active': simStep >= 1 }">
-            <span class="w-9 shrink-0 text-[11px] font-bold" style="color: #6E151A;">11.00</span>
-            <div class="min-w-0 flex-1"><p class="truncate text-[11px] font-medium" style="color: #240808;">Kirab &amp; Resepsi</p><p class="truncate text-[9px]" style="color: #9C7575;">Resepsi · MC &amp; Catering</p></div>
+            <span class="w-9 shrink-0 lp-t-title font-bold" style="color: #6E151A;">11.00</span>
+            <div class="min-w-0 flex-1"><p class="truncate lp-t-title font-medium" style="color: #240808;">Kirab &amp; Resepsi</p><p class="truncate lp-t-xxs" style="color: #9C7575;">Resepsi · MC &amp; Catering</p></div>
             <span class="lp-mini-pill" :class="simStep >= 1 ? 'lp-st-ok' : 'lp-st-warn'">{{ simStep >= 1 ? '✓ Selesai' : 'Berlangsung' }}</span>
           </div>
         </div>
@@ -542,8 +549,8 @@
     </div>
   </div>
 </section>
-<section id="harga" class="relative scroll-mt-20 py-20 sm:py-24"><div class="mx-auto max-w-3xl px-5"><div class="mx-auto max-w-2xl text-center"><span class="eyebrow justify-center"><svg viewBox="0 0 48 48" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="4.5"></circle><path d="M24 19.5c2-5 2-9 0-12-2 3-2 7 0 12z"></path><path d="M24 28.5c2 5 2 9 0 12-2-3-2-7 0-12z"></path><path d="M19.5 24c-5-2-9-2-12 0 3 2 7 2 12 0z"></path><path d="M28.5 24c5-2 9-2 12 0-3 2-7 2-12 0z"></path><path d="M20.8 20.8c-3.5-3.9-6.6-6.2-9.7-6.7 0.5 3.1 2.8 6.2 6.7 9.7"></path><path d="M27.2 27.2c3.5 3.9 6.6 6.2 9.7 6.7-0.5-3.1-2.8-6.2-6.7-9.7"></path></svg>Harga</span><h2 class="mt-3 text-balance text-3xl font-bold sm:text-4xl">Satu kali bayar, akses penuh berdua</h2><p class="mt-4 text-balance text-base leading-relaxed text-ink/65">Tanpa biaya bulanan. Cukup bayar sekali untuk kamu dan pasanganmu — akses selamanya sampai hari bahagia.</p></div><div class="relative mx-auto mt-12 max-w-md"><div class="absolute -top-4 left-1/2 z-10 -translate-x-1/2"><span class="lp-price-badge inline-flex items-center gap-1.5 rounded-full bg-gold-warm font-bold uppercase tracking-wider text-burgundy-deep shadow-soft"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"></path><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"></path></svg>Hemat 50% · 1x Bayar Berdua</span></div><div class="lp-price-card relative overflow-hidden rounded-[2rem] bg-burgundy-deep px-6 pb-8 text-cream shadow-glow sm:px-7"><svg viewBox="0 0 120 120" class="pointer-events-none absolute -right-5 -top-3 h-32 w-32 text-gold-light/15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6C40 14 78 40 108 96"></path><path d="M18 8c10 0 19 6 22 16-11 1-20-5-22-16z"></path><path d="M40 26c11-2 21 3 24 14-12 2-22-3-24-14z"></path><path d="M64 50c11-1 21 5 23 16-12 1-22-5-23-16z"></path><path d="M86 78c10 0 19 7 21 18-11 0-20-7-21-18z"></path><circle cx="9" cy="9" r="2.2" fill="currentColor" stroke="none"></circle></svg><p class="text-center text-sm font-semibold uppercase tracking-[0.2em] text-gold-light/90">Soulmate Planner</p><div class="lp-price-row mt-4"><span class="lp-price-old font-body text-cream/40 line-through">Rp119.000</span><span class="lp-price-main font-display font-bold leading-none text-cream">Rp59.000</span></div><p class="mt-2 text-center text-sm text-cream/65">sekali bayar · untuk kamu &amp; pasanganmu</p><div class="leaf-divider my-6 opacity-80"></div><ul class="space-y-3"><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Semua 10 modul: Home, Budget, Tabungan, Checklist</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Tamu &amp; RSVP, Vendor, Mahar &amp; Seserahan</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Rundown Acara Hari H (Template + Salin WA)</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Export PDF cantik siap cetak (Rundown, Checklist, Mahar, KUA)</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Kolaborasi Pasangan real-time (1 akun pasangan gratis)</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Akses dari HP &amp; laptop + Backup data JSON/CSV</li></ul><div class="mt-7 flex flex-col gap-3"><a :href="appUrl" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gold-warm px-6 py-3.5 font-body font-bold text-burgundy-deep shadow-soft transition hover:bg-gold-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold-light/40">Mulai Trial Gratis 2 Hari<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a><a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-cream/25 px-6 py-3.5 font-body font-semibold text-cream transition hover:bg-cream/10 active:scale-[0.98]"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5.6 0 1-.4 1-1l-.2-1.1-1.7-.6-.9.9c-1-.5-1.8-1.3-2.3-2.3l.9-.9-.6-1.7L9.5 8c-.6 0-1 .4-1 1z" fill="currentColor" stroke="none"></path></svg>Tanya Admin via WhatsApp</a></div><p class="mt-4 text-center text-xs text-cream/60">Pembayaran instan via QRIS setelah masa coba — akun langsung aktif otomatis.</p></div></div></div></section>
-<section id="faq" class="scroll-mt-20 py-20 sm:py-24"><div class="mx-auto max-w-3xl px-5"><div class="mx-auto max-w-2xl text-center"><span class="eyebrow justify-center"><svg viewBox="0 0 48 48" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="4.5"></circle><path d="M24 19.5c2-5 2-9 0-12-2 3-2 7 0 12z"></path><path d="M24 28.5c2 5 2 9 0 12-2-3-2-7 0-12z"></path><path d="M19.5 24c-5-2-9-2-12 0 3 2 7 2 12 0z"></path><path d="M28.5 24c5-2 9-2 12 0-3 2-7 2-12 0z"></path><path d="M20.8 20.8c-3.5-3.9-6.6-6.2-9.7-6.7 0.5 3.1 2.8 6.2 6.7 9.7"></path><path d="M27.2 27.2c3.5 3.9 6.6 6.2 9.7 6.7-0.5-3.1-2.8-6.2-6.7-9.7"></path></svg>Pertanyaan Umum</span><h2 class="mt-3 text-balance text-3xl font-bold sm:text-4xl">Masih ragu? Mungkin ini jawabannya</h2></div><div class="mt-10 space-y-3"><div class="card overflow-hidden p-0"><button type="button" class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 0" @click="openFaq = openFaq === 0 ? -1 : 0"><span class="font-display text-base font-bold text-burgundy-deep sm:text-lg">Apakah Soulmate perlu diinstal? Bisa di iPhone?</span><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 0 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-4 w-4 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 0 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="px-6 pb-5 text-sm leading-relaxed text-ink/70">Tidak wajib — Soulmate adalah web app yang langsung jalan di browser HP &amp; laptop. Kalau ingin ikon di layar utama HP: di Android ketuk &ldquo;Install Aplikasi&rdquo; di menu ☰, sedangkan di iPhone buka lewat Safari → ketuk tombol Bagikan (kotak panah atas) → pilih &ldquo;Tambahkan ke Layar Utama&rdquo; → Tambah.</p></div></div></div><div class="card overflow-hidden p-0"><button type="button" class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 1" @click="openFaq = openFaq === 1 ? -1 : 1"><span class="font-display text-base font-bold text-burgundy-deep sm:text-lg">Bagaimana cara bayar &amp; aktivasinya?</span><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 1 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-4 w-4 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 1 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="px-6 pb-5 text-sm leading-relaxed text-ink/70">Pembayaran menggunakan QRIS — cukup scan lewat e-wallet atau m-banking apa saja. Begitu terkonfirmasi, akun langsung aktif otomatis tanpa perlu tunggu admin.</p></div></div></div><div class="card overflow-hidden p-0"><button type="button" class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 2" @click="openFaq = openFaq === 2 ? -1 : 2"><span class="font-display text-base font-bold text-burgundy-deep sm:text-lg">Apakah ada masa coba gratis?</span><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 2 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-4 w-4 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 2 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="px-6 pb-5 text-sm leading-relaxed text-ink/70">Ya. Kamu mendapat masa coba gratis 2 hari penuh untuk mencoba seluruh fitur Soulmate Planner sebelum memutuskan aktivasi permanen.</p></div></div></div><div class="card overflow-hidden p-0"><button type="button" class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 3" @click="openFaq = openFaq === 3 ? -1 : 3"><span class="font-display text-base font-bold text-burgundy-deep sm:text-lg">Apakah harga Rp59.000 berlaku selamanya?</span><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 3 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-4 w-4 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 3 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="px-6 pb-5 text-sm leading-relaxed text-ink/70">Rp59.000 adalah harga promo minggu ini (dari Rp119.000) untuk akses penuh sekali bayar. Harga bisa berubah sewaktu-waktu, jadi sebaiknya manfaatkan selagi promo.</p></div></div></div><div class="card overflow-hidden p-0"><button type="button" class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 4" @click="openFaq = openFaq === 4 ? -1 : 4"><span class="font-display text-base font-bold text-burgundy-deep sm:text-lg">Apakah data pernikahan saya aman?</span><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 4 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-4 w-4 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 4 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="px-6 pb-5 text-sm leading-relaxed text-ink/70">Aman. Setiap data terkunci per akun dengan Row Level Security sehingga hanya bisa diakses oleh kamu dan pasanganmu setelah login.</p></div></div></div><div class="card overflow-hidden p-0"><button type="button" class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 5" @click="openFaq = openFaq === 5 ? -1 : 5"><span class="font-display text-base font-bold text-burgundy-deep sm:text-lg">Apakah pasangan saya harus bayar lagi?</span><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 5 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-4 w-4 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 5 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="px-6 pb-5 text-sm leading-relaxed text-ink/70">Tidak! Cukup 1x bayar Rp59.000 untuk berdua. Kamu bisa langsung mengundang pasanganmu lewat fitur Kolaborasi Pasangan secara gratis dan mengedit budget, tamu, rundown, serta checklist secara real-time.</p></div></div></div></div><p class="mt-8 text-center text-sm text-ink/60">Punya pertanyaan lain? <a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="font-semibold text-burgundy-mid underline decoration-gold-warm/50 underline-offset-2 hover:text-burgundy-deep">Chat admin via WhatsApp</a></p></div></section>
+<section id="harga" class="relative scroll-mt-20 py-20 sm:py-24"><div class="mx-auto max-w-3xl px-5"><div class="mx-auto max-w-2xl text-center"><span class="eyebrow justify-center"><svg viewBox="0 0 48 48" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="4.5"></circle><path d="M24 19.5c2-5 2-9 0-12-2 3-2 7 0 12z"></path><path d="M24 28.5c2 5 2 9 0 12-2-3-2-7 0-12z"></path><path d="M19.5 24c-5-2-9-2-12 0 3 2 7 2 12 0z"></path><path d="M28.5 24c5-2 9-2 12 0-3 2-7 2-12 0z"></path><path d="M20.8 20.8c-3.5-3.9-6.6-6.2-9.7-6.7 0.5 3.1 2.8 6.2 6.7 9.7"></path><path d="M27.2 27.2c3.5 3.9 6.6 6.2 9.7 6.7-0.5-3.1-2.8-6.2-6.7-9.7"></path></svg>Harga</span><h2 class="mt-3 text-balance text-3xl font-bold sm:text-4xl">Satu kali bayar, akses penuh berdua</h2><p class="mt-4 text-balance text-base leading-relaxed text-ink/65">Tanpa biaya bulanan. Cukup bayar sekali untuk kamu dan pasanganmu — akses selamanya sampai hari bahagia.</p></div><div class="relative mx-auto mt-12 max-w-md"><div class="absolute -top-4 left-1/2 z-10 -translate-x-1/2"><span class="lp-price-badge inline-flex items-center gap-1.5 rounded-full bg-gold-warm font-bold uppercase tracking-wider text-burgundy-deep shadow-soft"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"></path><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"></path></svg>Hemat 50% · 1x Bayar Berdua</span></div><div class="lp-price-card relative overflow-hidden rounded-[2rem] bg-burgundy-deep px-6 pb-8 text-cream shadow-glow sm:px-7"><svg viewBox="0 0 120 120" class="pointer-events-none absolute -right-5 -top-3 h-32 w-32 text-gold-light/15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6C40 14 78 40 108 96"></path><path d="M18 8c10 0 19 6 22 16-11 1-20-5-22-16z"></path><path d="M40 26c11-2 21 3 24 14-12 2-22-3-24-14z"></path><path d="M64 50c11-1 21 5 23 16-12 1-22-5-23-16z"></path><path d="M86 78c10 0 19 7 21 18-11 0-20-7-21-18z"></path><circle cx="9" cy="9" r="2.2" fill="currentColor" stroke="none"></circle></svg><p class="text-center text-sm font-semibold uppercase tracking-[0.2em] text-gold-light/90">Soulmate Planner</p><div class="lp-price-row mt-4"><span class="lp-price-old font-body text-cream/40 line-through">Rp119.000</span><span class="lp-price-main font-display font-bold leading-none text-cream">Rp59.000</span></div><p class="mt-2 text-center text-sm text-cream/65">sekali bayar · untuk kamu &amp; pasanganmu</p><div class="leaf-divider my-6 opacity-80"></div><ul class="space-y-3"><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Semua 10 modul: Home, Budget, Tabungan, Checklist</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Tamu &amp; RSVP, Vendor, Mahar &amp; Seserahan</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Rundown Acara Hari H (Template + Salin WA)</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Export PDF cantik siap cetak (Rundown, Checklist, Mahar, KUA)</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Kolaborasi Pasangan real-time (1 akun pasangan gratis)</li><li class="flex items-start gap-3 text-sm leading-relaxed text-cream/90"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-warm/20 text-gold-light"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg></span>Akses dari HP &amp; laptop + Backup data JSON/CSV</li></ul><div class="mt-7 flex flex-col gap-2.5"><a :href="appUrl" class="lp-price-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gold-warm font-body font-bold text-burgundy-deep shadow-soft transition hover:bg-gold-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold-light/40">Mulai Trial Gratis 2 Hari<svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a><a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="lp-price-btn-wa inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-cream/25 font-body font-semibold text-cream transition hover:bg-cream/10 active:scale-[0.98]"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5.6 0 1-.4 1-1l-.2-1.1-1.7-.6-.9.9c-1-.5-1.8-1.3-2.3-2.3l.9-.9-.6-1.7L9.5 8c-.6 0-1 .4-1 1z" fill="currentColor" stroke="none"></path></svg>Tanya Admin via WhatsApp</a></div><p class="mt-4 text-center text-xs text-cream/60">Pembayaran instan via QRIS setelah masa coba — akun langsung aktif otomatis.</p></div></div></div></section>
+<section id="faq" class="scroll-mt-20 py-16 sm:py-24"><div class="mx-auto max-w-3xl px-4 sm:px-5"><div class="mx-auto max-w-2xl text-center"><span class="eyebrow justify-center"><svg viewBox="0 0 48 48" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="4.5"></circle><path d="M24 19.5c2-5 2-9 0-12-2 3-2 7 0 12z"></path><path d="M24 28.5c2 5 2 9 0 12-2-3-2-7 0-12z"></path><path d="M19.5 24c-5-2-9-2-12 0 3 2 7 2 12 0z"></path><path d="M28.5 24c5-2 9-2 12 0-3 2-7 2-12 0z"></path><path d="M20.8 20.8c-3.5-3.9-6.6-6.2-9.7-6.7 0.5 3.1 2.8 6.2 6.7 9.7"></path><path d="M27.2 27.2c3.5 3.9 6.6 6.2 9.7 6.7-0.5-3.1-2.8-6.2-6.7-9.7"></path></svg>Pertanyaan Umum</span><h2 class="lp-faq-title mt-3 text-balance font-bold">Masih ragu? Mungkin ini jawabannya</h2></div><div class="mt-8 space-y-2.5 sm:mt-10 sm:space-y-3"><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 0" @click="openFaq = openFaq === 0 ? -1 : 0"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah Soulmate perlu diinstal? Bisa di iPhone?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 0 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 0 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Tidak wajib — Soulmate adalah web app yang langsung jalan di browser HP &amp; laptop. Kalau ingin ikon di layar utama HP: di Android ketuk &ldquo;Install Aplikasi&rdquo; di menu ☰, sedangkan di iPhone buka lewat Safari → ketuk tombol Bagikan (kotak panah atas) → pilih &ldquo;Tambahkan ke Layar Utama&rdquo; → Tambah.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 1" @click="openFaq = openFaq === 1 ? -1 : 1"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Bagaimana cara bayar &amp; aktivasinya?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 1 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 1 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Pembayaran menggunakan QRIS — cukup scan lewat e-wallet atau m-banking apa saja. Begitu terkonfirmasi, akun langsung aktif otomatis tanpa perlu tunggu admin.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 2" @click="openFaq = openFaq === 2 ? -1 : 2"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah ada masa coba gratis?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 2 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 2 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Ya. Kamu mendapat masa coba gratis 2 hari penuh untuk mencoba seluruh fitur Soulmate Planner sebelum memutuskan aktivasi permanen.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 3" @click="openFaq = openFaq === 3 ? -1 : 3"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah harga Rp59.000 berlaku selamanya?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 3 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 3 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Rp59.000 adalah harga promo minggu ini (dari Rp119.000) untuk akses penuh sekali bayar. Harga bisa berubah sewaktu-waktu, jadi sebaiknya manfaatkan selagi promo.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 4" @click="openFaq = openFaq === 4 ? -1 : 4"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah data pernikahan saya aman?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 4 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 4 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Aman. Setiap data terkunci per akun dengan Row Level Security sehingga hanya bisa diakses oleh kamu dan pasanganmu setelah login.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 5" @click="openFaq = openFaq === 5 ? -1 : 5"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah pasangan saya harus bayar lagi?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 5 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 5 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Tidak! Cukup 1x bayar Rp59.000 untuk berdua. Kamu bisa langsung mengundang pasanganmu lewat fitur Kolaborasi Pasangan secara gratis dan mengedit budget, tamu, rundown, serta checklist secara real-time.</p></div></div></div></div><p class="mt-7 text-center text-xs text-ink/60 sm:mt-8 sm:text-sm">Punya pertanyaan lain? <a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="font-semibold text-burgundy-mid underline decoration-gold-warm/50 underline-offset-2 hover:text-burgundy-deep">Chat admin via WhatsApp</a></p></div></section>
 <section class="px-5 pb-20 sm:pb-24"><div class="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-burgundy-deep px-6 py-14 text-center shadow-glow sm:px-12 sm:py-20"><div class="floral-tile pointer-events-none absolute inset-0 opacity-[0.12]"></div><svg viewBox="0 0 120 120" class="pointer-events-none absolute -left-6 -top-4 h-44 w-44 text-gold-light/15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6C40 14 78 40 108 96"></path><path d="M18 8c10 0 19 6 22 16-11 1-20-5-22-16z"></path><path d="M40 26c11-2 21 3 24 14-12 2-22-3-24-14z"></path><path d="M64 50c11-1 21 5 23 16-12 1-22-5-23-16z"></path><path d="M86 78c10 0 19 7 21 18-11 0-20-7-21-18z"></path><circle cx="9" cy="9" r="2.2" fill="currentColor" stroke="none"></circle></svg><svg viewBox="0 0 140 140" class="pointer-events-none absolute -bottom-6 -right-4 h-48 w-48 text-gold-light/15" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 132C26 96 58 92 72 54"></path><path d="M72 54C80 30 98 22 126 16"></path><path d="M36 104c-9-3-13-12-9-20 8 2 13 11 9 20z"></path><path d="M52 82c8-4 17-1 21 7-8 4-17 1-21-7z"></path><path d="M86 44c-9-2-14-10-11-19 8 2 14 10 11 19z"></path><path d="M58 64c-7 3-15 0-18-7 7-3 15 0 18 7z"></path><circle cx="74" cy="52" r="2"></circle><circle cx="40" cy="118" r="1.8"></circle><circle cx="120" cy="20" r="2.4"></circle><circle cx="126" cy="15" r="2.4"></circle><circle cx="132" cy="20" r="2.4"></circle><circle cx="123" cy="26" r="2.4"></circle><circle cx="129" cy="26" r="2.4"></circle><circle cx="126" cy="20.5" r="1.4" fill="currentColor" stroke="none"></circle></svg><div class="relative"><p class="name-script text-3xl text-gold-light sm:text-4xl">Wujudkan hari bahagiamu</p><h2 class="mx-auto mt-3 max-w-2xl text-balance font-display text-3xl font-bold text-cream sm:text-4xl">Mulai rencanakan pernikahanmu hari ini</h2><p class="mx-auto mt-4 max-w-xl text-balance text-base leading-relaxed text-cream/75">Bergabung dengan pasangan yang merencanakan pernikahan lebih tenang bersama Soulmate. Coba gratis, aktivasi kapan pun kamu siap.</p><div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"><a :href="appUrl" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gold-warm px-7 py-3.5 font-body font-bold text-burgundy-deep shadow-soft transition hover:bg-gold-light active:scale-[0.98] sm:w-auto">Coba Gratis Sekarang<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a><a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-cream/25 px-7 py-3.5 font-body font-semibold text-cream transition hover:bg-cream/10 active:scale-[0.98] sm:w-auto"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5.6 0 1-.4 1-1l-.2-1.1-1.7-.6-.9.9c-1-.5-1.8-1.3-2.3-2.3l.9-.9-.6-1.7L9.5 8c-.6 0-1 .4-1 1z" fill="currentColor" stroke="none"></path></svg>Tanya Admin</a></div></div></div></section>
 </main>
 <footer class="border-t border-gold-warm/15 bg-white/55 pb-20 md:pb-0"><div class="mx-auto max-w-6xl px-5 py-12"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]"><div><div class="flex items-center gap-2.5"><BrandLogo :size="36" class="shrink-0" /><span class="flex flex-col leading-none"><span class="font-script text-2xl text-burgundy-deep">Soulmate</span><span class="text-[9px] font-semibold uppercase tracking-[0.28em] text-gold-warm">Wedding Planner</span></span></div><p class="mt-4 max-w-xs text-sm leading-relaxed text-ink/60">Web app perencana pernikahan untuk pasangan Indonesia. Rapi, elegan, dan menemani sampai hari bahagia.</p></div><div><h3 class="font-display text-sm font-bold uppercase tracking-wider text-burgundy-deep">Jelajahi</h3><ul class="mt-4 space-y-2.5"><li><a href="#fitur" class="text-sm text-ink/65 transition hover:text-burgundy-mid">Fitur</a></li><li><a href="#cara-kerja" class="text-sm text-ink/65 transition hover:text-burgundy-mid">Cara Kerja</a></li><li><a href="#harga" class="text-sm text-ink/65 transition hover:text-burgundy-mid">Harga</a></li><li><a href="#faq" class="text-sm text-ink/65 transition hover:text-burgundy-mid">FAQ</a></li><li><a :href="appUrl" class="text-sm text-ink/65 transition hover:text-burgundy-mid">Masuk ke App</a></li></ul></div><div><h3 class="font-display text-sm font-bold uppercase tracking-wider text-burgundy-deep">Hubungi Kami</h3><ul class="mt-4 space-y-3"><li><a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-ink/65 transition hover:text-burgundy-mid"><svg viewBox="0 0 24 24" class="h-4 w-4 text-gold-warm" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5.6 0 1-.4 1-1l-.2-1.1-1.7-.6-.9.9c-1-.5-1.8-1.3-2.3-2.3l.9-.9-.6-1.7L9.5 8c-.6 0-1 .4-1 1z" fill="currentColor" stroke="none"></path></svg>+62 812-3450-0807</a></li><li><a href="https://www.tiktok.com/@soulmateplanner" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-ink/65 transition hover:text-burgundy-mid"><svg viewBox="0 0 24 24" class="h-4 w-4 text-burgundy-deep" fill="currentColor" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 4v2.6c-1.3 0-2.5-.4-3.5-1v5.6a5.7 5.7 0 1 1-5.7-5.7c.3 0 .6 0 .9.1v2.7a3 3 0 1 0 2.1 2.9V3h2.7z"></path></svg>@soulmateplanner</a></li><li><a href="https://www.instagram.com/soulmateplanner" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-ink/65 transition hover:text-burgundy-mid"><svg viewBox="0 0 24 24" class="h-4 w-4 text-burgundy-deep" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"></circle></svg>@soulmateplanner</a></li><li class="text-sm text-ink/50">soulmateplanner.id</li></ul><a :href="appUrl" class="btn-primary mt-5 px-5 py-2.5 text-sm">Coba Gratis<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a></div></div><div class="mt-10 border-t border-gold-warm/15 pt-6"><div class="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left"><p class="text-xs text-ink/50">© 2026 Soulmate Planner. Dibuat dengan ♥ untuk pasangan Indonesia.</p><p class="text-xs text-ink/45">soulmateplanner.id</p></div></div></div></footer>
@@ -734,6 +741,62 @@ function waLink(text) {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: rgba(240, 230, 203, 0.92);
+}
+.lp-t-title { font-size: 11px; line-height: 1.3; }
+.lp-t-xs { font-size: 9.5px; line-height: 1.3; }
+.lp-t-xxs { font-size: 9px; line-height: 1.25; }
+.lp-t-stat { font-size: 10.5px; line-height: 1.25; }
+.lp-t-hero-val { font-size: 20px; line-height: 1.15; }
+.lp-hm-script {
+  font-family: 'Great Vibes', cursive;
+  font-size: 19px;
+  line-height: 1.1;
+  color: #F0E6CB;
+  margin: 2px 0;
+}
+.lp-hm-count-box {
+  border-radius: 12px;
+  border: 1px solid rgba(240, 230, 203, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px 10px;
+}
+.lp-price-btn {
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.lp-price-btn-wa {
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.lp-faq-title {
+  font-size: clamp(1.45rem, 5.2vw, 2.25rem);
+  line-height: 1.15;
+}
+.lp-faq-card {
+  border-radius: 18px;
+}
+.lp-faq-btn {
+  padding: 14px 16px;
+}
+.lp-faq-q {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.lp-faq-a {
+  padding: 0 16px 14px;
+  font-size: 13px;
+}
+.lp-faq-ico {
+  width: 28px;
+  height: 28px;
+}
+@media (min-width: 640px) {
+  .lp-faq-btn { padding: 18px 24px; }
+  .lp-faq-q { font-size: 18px; }
+  .lp-faq-a { padding: 0 24px 18px; font-size: 14px; }
+  .lp-faq-ico { width: 32px; height: 32px; }
 }
 .lp-app-card {
   background: #FFFEF9;
