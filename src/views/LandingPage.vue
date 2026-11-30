@@ -551,10 +551,10 @@
 <section id="faq" class="scroll-mt-20 py-16 sm:py-24"><div class="mx-auto max-w-3xl px-4 sm:px-5"><div class="mx-auto max-w-2xl text-center"><span class="eyebrow justify-center"><svg viewBox="0 0 48 48" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="4.5"></circle><path d="M24 19.5c2-5 2-9 0-12-2 3-2 7 0 12z"></path><path d="M24 28.5c2 5 2 9 0 12-2-3-2-7 0-12z"></path><path d="M19.5 24c-5-2-9-2-12 0 3 2 7 2 12 0z"></path><path d="M28.5 24c5-2 9-2 12 0-3 2-7 2-12 0z"></path><path d="M20.8 20.8c-3.5-3.9-6.6-6.2-9.7-6.7 0.5 3.1 2.8 6.2 6.7 9.7"></path><path d="M27.2 27.2c3.5 3.9 6.6 6.2 9.7 6.7-0.5-3.1-2.8-6.2-6.7-9.7"></path></svg>Pertanyaan Umum</span><h2 class="lp-faq-title mt-3 text-balance font-bold">Masih ragu? Mungkin ini jawabannya</h2></div><div class="mt-8 space-y-2.5 sm:mt-10 sm:space-y-3"><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 0" @click="openFaq = openFaq === 0 ? -1 : 0"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah Soulmate perlu diinstal? Bisa di iPhone?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 0 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 0 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Tidak wajib — Soulmate adalah web app yang langsung jalan di browser HP &amp; laptop. Kalau ingin ikon di layar utama HP: di Android ketuk &ldquo;Install Aplikasi&rdquo; di menu ☰, sedangkan di iPhone buka lewat Safari → ketuk tombol Bagikan (kotak panah atas) → pilih &ldquo;Tambahkan ke Layar Utama&rdquo; → Tambah.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 1" @click="openFaq = openFaq === 1 ? -1 : 1"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Bagaimana cara bayar &amp; aktivasinya?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 1 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 1 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Pembayaran menggunakan QRIS — cukup scan lewat e-wallet atau m-banking apa saja. Begitu terkonfirmasi, akun langsung aktif otomatis tanpa perlu tunggu admin.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 2" @click="openFaq = openFaq === 2 ? -1 : 2"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah ada masa coba gratis?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 2 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 2 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Ya. Kamu mendapat masa coba gratis 2 hari penuh untuk mencoba seluruh fitur Soulmate Planner sebelum memutuskan aktivasi permanen.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 3" @click="openFaq = openFaq === 3 ? -1 : 3"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah harga Rp59.000 berlaku selamanya?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 3 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 3 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Rp59.000 adalah harga promo minggu ini (dari Rp119.000) untuk akses penuh sekali bayar. Harga bisa berubah sewaktu-waktu, jadi sebaiknya manfaatkan selagi promo.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 4" @click="openFaq = openFaq === 4 ? -1 : 4"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah data pernikahan saya aman?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 4 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 4 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Aman. Setiap data terkunci per akun dengan Row Level Security sehingga hanya bisa diakses oleh kamu dan pasanganmu setelah login.</p></div></div></div><div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 5" @click="openFaq = openFaq === 5 ? -1 : 5"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah pasangan saya harus bayar lagi?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 5 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 5 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Tidak! Cukup 1x bayar Rp59.000 untuk berdua. Kamu bisa langsung mengundang pasanganmu lewat fitur Kolaborasi Pasangan secara gratis dan mengedit budget, tamu, rundown, serta checklist secara real-time.</p></div></div></div></div><p class="mt-7 text-center text-xs text-ink/60 sm:mt-8 sm:text-sm">Punya pertanyaan lain? <a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="font-semibold text-burgundy-mid underline decoration-gold-warm/50 underline-offset-2 hover:text-burgundy-deep">Chat admin via WhatsApp</a></p></div></section>
 <section class="px-5 pb-20 sm:pb-24"><div class="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-burgundy-deep px-6 py-14 text-center shadow-glow sm:px-12 sm:py-20"><div class="floral-tile pointer-events-none absolute inset-0 opacity-[0.12]"></div><svg viewBox="0 0 120 120" class="pointer-events-none absolute -left-6 -top-4 h-44 w-44 text-gold-light/15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6C40 14 78 40 108 96"></path><path d="M18 8c10 0 19 6 22 16-11 1-20-5-22-16z"></path><path d="M40 26c11-2 21 3 24 14-12 2-22-3-24-14z"></path><path d="M64 50c11-1 21 5 23 16-12 1-22-5-23-16z"></path><path d="M86 78c10 0 19 7 21 18-11 0-20-7-21-18z"></path><circle cx="9" cy="9" r="2.2" fill="currentColor" stroke="none"></circle></svg><svg viewBox="0 0 140 140" class="pointer-events-none absolute -bottom-6 -right-4 h-48 w-48 text-gold-light/15" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 132C26 96 58 92 72 54"></path><path d="M72 54C80 30 98 22 126 16"></path><path d="M36 104c-9-3-13-12-9-20 8 2 13 11 9 20z"></path><path d="M52 82c8-4 17-1 21 7-8 4-17 1-21-7z"></path><path d="M86 44c-9-2-14-10-11-19 8 2 14 10 11 19z"></path><path d="M58 64c-7 3-15 0-18-7 7-3 15 0 18 7z"></path><circle cx="74" cy="52" r="2"></circle><circle cx="40" cy="118" r="1.8"></circle><circle cx="120" cy="20" r="2.4"></circle><circle cx="126" cy="15" r="2.4"></circle><circle cx="132" cy="20" r="2.4"></circle><circle cx="123" cy="26" r="2.4"></circle><circle cx="129" cy="26" r="2.4"></circle><circle cx="126" cy="20.5" r="1.4" fill="currentColor" stroke="none"></circle></svg><div class="relative"><p class="name-script text-3xl text-gold-light sm:text-4xl">Wujudkan hari bahagiamu</p><h2 class="mx-auto mt-3 max-w-2xl text-balance font-display text-3xl font-bold text-cream sm:text-4xl">Mulai rencanakan pernikahanmu hari ini</h2><p class="mx-auto mt-4 max-w-xl text-balance text-base leading-relaxed text-cream/75">Bergabung dengan pasangan yang merencanakan pernikahan lebih tenang bersama Soulmate. Coba gratis, aktivasi kapan pun kamu siap.</p><div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"><a :href="appUrl" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gold-warm px-7 py-3.5 font-body font-bold text-burgundy-deep shadow-soft transition hover:bg-gold-light active:scale-[0.98] sm:w-auto">Coba Gratis Sekarang<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a><a :href="waLink('Halo Admin Soulmate, saya tertarik dengan Soulmate Planner. Boleh info aktivasi & cara mulainya?')" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-cream/25 px-7 py-3.5 font-body font-semibold text-cream transition hover:bg-cream/10 active:scale-[0.98] sm:w-auto"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5.6 0 1-.4 1-1l-.2-1.1-1.7-.6-.9.9c-1-.5-1.8-1.3-2.3-2.3l.9-.9-.6-1.7L9.5 8c-.6 0-1 .4-1 1z" fill="currentColor" stroke="none"></path></svg>Tanya Admin</a></div></div></div></section>
 </main>
-<main v-else class="lp-legal-main mx-auto max-w-4xl px-4 py-10 sm:px-5 sm:py-16">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+<main v-else class="lp-legal-main">
+  <div class="lp-legal-nav">
     <button type="button" class="lp-legal-back" @click="openPage(null)">← Kembali ke Beranda</button>
-    <div class="flex flex-wrap gap-1.5">
+    <div class="lp-legal-tabs">
       <button type="button" class="lp-legal-tab" :class="{ active: activePage === 'syarat-ketentuan' }" @click="openPage('syarat-ketentuan')">Syarat &amp; Ketentuan</button>
       <button type="button" class="lp-legal-tab" :class="{ active: activePage === 'kebijakan-refund' }" @click="openPage('kebijakan-refund')">Kebijakan Refund</button>
       <button type="button" class="lp-legal-tab" :class="{ active: activePage === 'faq' }" @click="openPage('faq')">FAQ</button>
@@ -563,62 +563,66 @@
   </div>
 
   <article v-if="activePage === 'syarat-ketentuan'" class="lp-legal-card card">
-    <span class="eyebrow">Dokumen Legal</span>
-    <h1 class="lp-legal-h1 mt-2 font-display font-bold text-burgundy-deep">Syarat &amp; Ketentuan</h1>
-    <p class="mt-1 text-xs text-ink/50">Diperbarui: November 2026 · Berlaku untuk layanan Soulmate Wedding Planner</p>
-    <div class="lp-legal-prose mt-6 space-y-4 text-sm leading-relaxed text-ink/80">
-      <section>
-        <h2>1. Identitas Penyedia Layanan</h2>
-        <p>Layanan web aplikasi <strong>Soulmate Wedding Planner</strong> dikelola oleh <strong>Soulmate Wedding Planner</strong>, beralamat di Simo Gunung Baru Jaya Blok E 58A, Surabaya, Kecamatan Sawahan, Kelurahan Putat Jaya 60255, Indonesia (Email: <a href="mailto:Dimassurya460@gmail.com">Dimassurya460@gmail.com</a> · Telepon/WA: <a href="tel:+6281234500807">081234500807</a>).</p>
+    <header class="lp-legal-head">
+      <span class="lp-legal-eyebrow">✦ Dokumen Legal</span>
+      <h1 class="lp-legal-h1">Syarat &amp; Ketentuan</h1>
+      <p class="lp-legal-meta">Diperbarui: November 2026 · Berlaku untuk layanan Soulmate Wedding Planner</p>
+    </header>
+    <div class="lp-legal-sections">
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">01</span> Identitas Penyedia Layanan</h2>
+        <p class="lp-legal-p">Layanan web aplikasi <strong>Soulmate Wedding Planner</strong> dikelola oleh <strong>Soulmate Wedding Planner</strong>, beralamat di Simo Gunung Baru Jaya Blok E 58A, Surabaya, Kecamatan Sawahan, Kelurahan Putat Jaya 60255, Indonesia (Email: <a href="mailto:Dimassurya460@gmail.com">Dimassurya460@gmail.com</a> · Telepon/WA: <a href="tel:+6281234500807">081234500807</a>).</p>
       </section>
-      <section>
-        <h2>2. Ruang Lingkup Layanan</h2>
-        <p>Soulmate Wedding Planner menyediakan aplikasi perencana pernikahan digital berbasis web (PWA) yang mencakup pengelolaan Budget &amp; Termin DP, Tabungan Nikah, Checklist Persiapan, Tamu &amp; RSVP, Vendor, Mahar &amp; Seserahan, Dokumen KUA, Timeline, Rundown Hari H &amp; Export PDF, serta Kolaborasi Pasangan secara real-time.</p>
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">02</span> Ruang Lingkup Layanan</h2>
+        <p class="lp-legal-p">Soulmate Wedding Planner menyediakan aplikasi perencana pernikahan digital berbasis web (PWA) yang mencakup pengelolaan Budget &amp; Termin DP, Tabungan Nikah, Checklist Persiapan, Tamu &amp; RSVP, Vendor, Mahar &amp; Seserahan, Dokumen KUA, Timeline, Rundown Hari H &amp; Export PDF, serta Kolaborasi Pasangan secara real-time.</p>
       </section>
-      <section>
-        <h2>3. Masa Coba Gratis &amp; Pembayaran</h2>
-        <ul>
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">03</span> Masa Coba Gratis &amp; Pembayaran</h2>
+        <ul class="lp-legal-list">
           <li>Pengguna baru memperoleh masa coba gratis selama <strong>2 hari penuh</strong> sebelum melakukan aktivasi berbayar.</li>
           <li>Biaya aktivasi penuh adalah <strong>Rp59.000</strong> (sekali bayar untuk 2 akun pasangan — pengguna &amp; pasangan) tanpa biaya langganan bulanan.</li>
           <li>Pembayaran diproses secara resmi melalui payment gateway <strong>iPaymu</strong> (QRIS). Setelah pembayaran terkonfirmasi, akses akun aktif secara otomatis.</li>
         </ul>
       </section>
-      <section>
-        <h2>4. Akun, Privasi &amp; Keamanan Data</h2>
-        <ul>
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">04</span> Akun, Privasi &amp; Keamanan Data</h2>
+        <ul class="lp-legal-list">
           <li>Setiap pengguna wajib menggunakan alamat email aktif yang sah saat mendaftar.</li>
           <li>Data pernikahan tersimpan aman dengan isolasi per akun (Row Level Security) sehingga hanya dapat diakses oleh pemilik akun dan pasangan yang diundang.</li>
           <li>Pengguna dilarang menyalahgunakan sistem, mencoba mengakses data pengguna lain, atau mendistribusikan ulang akses aplikasi secara komersial tanpa izin tertulis.</li>
         </ul>
       </section>
-      <section>
-        <h2>5. Perubahan Ketentuan &amp; Hubungi Kami</h2>
-        <p>Soulmate Wedding Planner berhak memperbarui syarat &amp; ketentuan ini sewaktu-waktu. Untuk pertanyaan terkait layanan, silakan hubungi kami melalui halaman <button type="button" class="font-semibold text-burgundy-mid underline" @click="openPage('kontak')">Kontak</button>.</p>
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">05</span> Perubahan Ketentuan &amp; Hubungi Kami</h2>
+        <p class="lp-legal-p">Soulmate Wedding Planner berhak memperbarui syarat &amp; ketentuan ini sewaktu-waktu. Untuk pertanyaan terkait layanan, silakan hubungi kami melalui halaman <button type="button" class="lp-legal-linkbtn" @click="openPage('kontak')">Kontak</button>.</p>
       </section>
     </div>
   </article>
 
   <article v-else-if="activePage === 'kebijakan-refund'" class="lp-legal-card card">
-    <span class="eyebrow">Perlindungan Pelanggan</span>
-    <h1 class="lp-legal-h1 mt-2 font-display font-bold text-burgundy-deep">Kebijakan Refund (Pengembalian Dana)</h1>
-    <p class="mt-1 text-xs text-ink/50">Diperbarui: November 2026 · Soulmate Wedding Planner</p>
-    <div class="lp-legal-prose mt-6 space-y-4 text-sm leading-relaxed text-ink/80">
-      <section>
-        <h2>1. Prinsip Umum</h2>
-        <p>Soulmate Wedding Planner menyediakan <strong>masa coba gratis 2 hari penuh</strong> agar calon pengguna dapat mencoba seluruh fitur aplikasi sebelum melakukan pembayaran aktivasi sebesar Rp59.000.</p>
+    <header class="lp-legal-head">
+      <span class="lp-legal-eyebrow">✦ Perlindungan Pelanggan</span>
+      <h1 class="lp-legal-h1">Kebijakan Refund (Pengembalian Dana)</h1>
+      <p class="lp-legal-meta">Diperbarui: November 2026 · Soulmate Wedding Planner</p>
+    </header>
+    <div class="lp-legal-sections">
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">01</span> Prinsip Umum</h2>
+        <p class="lp-legal-p">Soulmate Wedding Planner menyediakan <strong>masa coba gratis 2 hari penuh</strong> agar calon pengguna dapat mencoba seluruh fitur aplikasi sebelum melakukan pembayaran aktivasi sebesar Rp59.000.</p>
       </section>
-      <section>
-        <h2>2. Kondisi Pengembalian Dana (100% Refund)</h2>
-        <p>Pengguna berhak mengajukan pengembalian dana penuh apabila mengalami salah satu kondisi berikut:</p>
-        <ul>
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">02</span> Kondisi Pengembalian Dana (100% Refund)</h2>
+        <p class="lp-legal-p">Pengguna berhak mengajukan pengembalian dana penuh apabila mengalami salah satu kondisi berikut:</p>
+        <ul class="lp-legal-list">
           <li><strong>Pembayaran Ganda (Double Payment):</strong> Terjadi pemotongan dana lebih dari satu kali untuk satu akun pada transaksi yang sama.</li>
           <li><strong>Akun Tidak Aktif:</strong> Dana telah berhasil terpotong melalui QRIS iPaymu namun status akun belum aktif melebihi 1×24 jam setelah konfirmasi.</li>
           <li><strong>Gangguan Teknis Sistem:</strong> Terjadi kendala teknis kritis dari pihak Soulmate Wedding Planner yang menyebabkan aplikasi tidak dapat digunakan sama sekali dan tidak terselesaikan dalam 3×24 jam sejak laporan diterima.</li>
         </ul>
       </section>
-      <section>
-        <h2>3. Prosedur Pengajuan Refund</h2>
-        <ol class="list-decimal pl-5 space-y-1">
+      <section class="lp-legal-sec">
+        <h2 class="lp-legal-h2"><span class="lp-legal-num">03</span> Prosedur Pengajuan Refund</h2>
+        <ol class="lp-legal-olist">
           <li>Kirim permohonan maksimal <strong>7 hari kalender</strong> sejak tanggal transaksi ke email <a href="mailto:Dimassurya460@gmail.com">Dimassurya460@gmail.com</a> atau WhatsApp <a :href="waLink('Halo Admin Soulmate, saya ingin mengajukan verifikasi/refund transaksi.')" target="_blank" rel="noopener noreferrer">081234500807</a>.</li>
           <li>Sertakan: email akun terdaftar, tanggal &amp; nominal transaksi, serta tangkapan layar bukti pembayaran QRIS.</li>
           <li>Tim kami akan memverifikasi data maksimal dalam <strong>2 hari kerja</strong>.</li>
@@ -629,10 +633,12 @@
   </article>
 
   <article v-else-if="activePage === 'faq'" class="lp-legal-card card">
-    <span class="eyebrow">Pertanyaan Umum</span>
-    <h1 class="lp-legal-h1 mt-2 font-display font-bold text-burgundy-deep">FAQ — Pertanyaan yang Sering Diajukan</h1>
-    <p class="mt-1 text-xs text-ink/50">Jawaban cepat seputar penggunaan, pembayaran QRIS iPaymu, dan kolaborasi pasangan.</p>
-    <div class="mt-6 space-y-2.5">
+    <header class="lp-legal-head">
+      <span class="lp-legal-eyebrow">✦ Pertanyaan Umum</span>
+      <h1 class="lp-legal-h1">FAQ — Pertanyaan yang Sering Diajukan</h1>
+      <p class="lp-legal-meta">Jawaban cepat seputar penggunaan, pembayaran QRIS iPaymu, dan kolaborasi pasangan.</p>
+    </header>
+    <div class="lp-legal-faq-list">
       <div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 0" @click="openFaq = openFaq === 0 ? -1 : 0"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah Soulmate perlu diinstal? Bisa di iPhone?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 0 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 0 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Tidak wajib — Soulmate adalah web app yang langsung jalan di browser HP &amp; laptop. Di Android bisa ketuk &ldquo;Install Aplikasi&rdquo; di menu ☰, sedangkan di iPhone buka lewat Safari → Bagikan → &ldquo;Tambahkan ke Layar Utama&rdquo;.</p></div></div></div>
       <div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 1" @click="openFaq = openFaq === 1 ? -1 : 1"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Bagaimana cara bayar &amp; aktivasinya?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 1 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 1 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Pembayaran menggunakan QRIS melalui iPaymu — cukup scan lewat e-wallet atau m-banking apa saja. Begitu terkonfirmasi, akun langsung aktif otomatis tanpa perlu tunggu admin.</p></div></div></div>
       <div class="lp-faq-card card overflow-hidden p-0"><button type="button" class="lp-faq-btn flex w-full items-center justify-between gap-3 text-left transition hover:bg-cream/40" :aria-expanded="openFaq === 2" @click="openFaq = openFaq === 2 ? -1 : 2"><span class="lp-faq-q font-display font-bold text-burgundy-deep">Apakah ada masa coba gratis?</span><span class="lp-faq-ico grid shrink-0 place-items-center rounded-full bg-cream text-burgundy-mid ring-1 ring-gold-warm/25 transition-transform duration-300" :class="openFaq === 2 ? 'rotate-45' : ''"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5 rotate-45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button><div class="grid transition-all duration-300 ease-out" :class="openFaq === 2 ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"><div class="overflow-hidden"><p class="lp-faq-a leading-relaxed text-ink/70">Ya. Kamu mendapat masa coba gratis 2 hari penuh untuk mencoba seluruh fitur Soulmate Planner sebelum memutuskan aktivasi permanen.</p></div></div></div>
@@ -643,34 +649,36 @@
   </article>
 
   <article v-else-if="activePage === 'kontak'" class="lp-legal-card card">
-    <span class="eyebrow">Informasi Usaha &amp; Bantuan</span>
-    <h1 class="lp-legal-h1 mt-2 font-display font-bold text-burgundy-deep">Kontak Soulmate Wedding Planner</h1>
-    <p class="mt-2 text-sm leading-relaxed text-ink/70">Hubungi kami untuk bantuan penggunaan aplikasi, konfirmasi pembayaran, atau pengajuan refund.</p>
-    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+    <header class="lp-legal-head">
+      <span class="lp-legal-eyebrow">✦ Informasi Usaha &amp; Bantuan</span>
+      <h1 class="lp-legal-h1">Kontak Soulmate Wedding Planner</h1>
+      <p class="lp-legal-meta">Hubungi kami untuk bantuan penggunaan aplikasi, konfirmasi pembayaran, atau pengajuan refund.</p>
+    </header>
+    <div class="lp-kontak-grid">
       <div class="lp-kontak-box">
         <p class="lp-kontak-lbl">Nama Usaha</p>
         <p class="lp-kontak-val">Soulmate Wedding Planner</p>
       </div>
       <div class="lp-kontak-box">
         <p class="lp-kontak-lbl">Email Resmi</p>
-        <a href="mailto:Dimassurya460@gmail.com" class="lp-kontak-val underline decoration-gold-warm/50 underline-offset-2">Dimassurya460@gmail.com</a>
+        <a href="mailto:Dimassurya460@gmail.com" class="lp-kontak-val lp-kontak-link">Dimassurya460@gmail.com</a>
       </div>
       <div class="lp-kontak-box">
         <p class="lp-kontak-lbl">Nomor Telepon / WhatsApp</p>
-        <a href="tel:+6281234500807" class="lp-kontak-val underline decoration-gold-warm/50 underline-offset-2">081234500807 (+62 812-3450-0807)</a>
+        <a href="tel:+6281234500807" class="lp-kontak-val lp-kontak-link">081234500807 (+62 812-3450-0807)</a>
       </div>
       <div class="lp-kontak-box">
         <p class="lp-kontak-lbl">Jam Operasional</p>
         <p class="lp-kontak-val">Senin – Minggu, 09.00 – 21.00 WIB</p>
       </div>
-      <div class="lp-kontak-box sm:col-span-2">
+      <div class="lp-kontak-box lp-kontak-full">
         <p class="lp-kontak-lbl">Alamat Usaha</p>
         <p class="lp-kontak-val">Simo Gunung Baru Jaya Blok E 58A, Surabaya, Kecamatan Sawahan, Kelurahan Putat Jaya 60255 Indonesia</p>
       </div>
     </div>
-    <div class="mt-6 flex flex-wrap gap-3">
-      <a href="mailto:Dimassurya460@gmail.com" class="btn-primary px-5 py-2.5 text-sm">Kirim Email</a>
-      <a :href="waLink('Halo Admin Soulmate Wedding Planner, saya ingin bertanya mengenai layanan.')" target="_blank" rel="noopener noreferrer" class="btn-ghost px-5 py-2.5 text-sm">Chat via WhatsApp</a>
+    <div class="lp-kontak-actions">
+      <a href="mailto:Dimassurya460@gmail.com" class="lp-legal-cta-primary">✉️ Kirim Email</a>
+      <a :href="waLink('Halo Admin Soulmate Wedding Planner, saya ingin bertanya mengenai layanan.')" target="_blank" rel="noopener noreferrer" class="lp-legal-cta-ghost">💬 Chat via WhatsApp</a>
     </div>
   </article>
 </main>
@@ -938,15 +946,33 @@ function waLink(text) {
   width: 24px;
   height: 24px;
 }
+.lp-legal-main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+.lp-legal-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.lp-legal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .lp-legal-back {
   border-radius: 9999px;
-  border: 1px solid rgba(205, 159, 101, 0.45);
+  border: 1px solid rgba(205, 159, 101, 0.55);
   background: #FFFEF9;
   color: #6E151A;
-  padding: 6px 14px;
+  padding: 7px 14px;
   font-size: 12.5px;
   font-weight: 600;
   transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(36, 8, 8, 0.04);
 }
 .lp-legal-back:hover {
   background: #6E151A;
@@ -955,10 +981,10 @@ function waLink(text) {
 .lp-legal-tab {
   border-radius: 9999px;
   border: 1px solid #DDD0C4;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.85);
   color: #5b4343;
-  padding: 5px 11px;
-  font-size: 11.5px;
+  padding: 7px 13px;
+  font-size: 12px;
   font-weight: 600;
   transition: all 0.2s ease;
 }
@@ -966,54 +992,173 @@ function waLink(text) {
   background: #6E151A;
   border-color: #6E151A;
   color: #FFFEF9;
+  box-shadow: 0 4px 12px rgba(110, 21, 26, 0.18);
 }
 .lp-legal-card {
-  padding: 20px !important;
+  padding: 22px 18px !important;
+  border-radius: 22px !important;
 }
-.lp-legal-h1 {
-  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
-  line-height: 1.15;
+.lp-legal-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(205, 159, 101, 0.3);
 }
-.lp-legal-prose h2 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: #6E151A;
-  margin-bottom: 4px;
-}
-.lp-legal-prose ul {
-  list-style: disc;
-  padding-left: 18px;
-  margin-top: 4px;
-}
-.lp-legal-prose a {
-  color: #6E151A;
-  font-weight: 600;
-  text-decoration: underline;
-}
-.lp-kontak-box {
-  background: #F8F4EC;
-  border: 1px solid #DDD0C4;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-.lp-kontak-lbl {
+.lp-legal-eyebrow {
+  display: inline-block;
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
+  color: #B58240;
+}
+.lp-legal-h1 {
+  margin-top: 6px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.65rem, 5.5vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #6E151A;
+}
+.lp-legal-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #8C7272;
+}
+.lp-legal-sections {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lp-legal-sec {
+  background: #FAF7F1;
+  border: 1px solid #EAE0D2;
+  border-radius: 14px;
+  padding: 14px 15px;
+}
+.lp-legal-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6E151A;
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+.lp-legal-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: rgba(110, 21, 26, 0.1);
+  color: #6E151A;
+  font-size: 11px;
+  font-weight: 700;
+}
+.lp-legal-p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #3A2A2F;
+}
+.lp-legal-p a,
+.lp-legal-list a,
+.lp-legal-olist a,
+.lp-legal-linkbtn {
+  color: #6E151A;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lp-legal-list,
+.lp-legal-olist {
+  margin-top: 6px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #3A2A2F;
+}
+.lp-legal-list { list-style: disc; }
+.lp-legal-olist { list-style: decimal; }
+.lp-legal-faq-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lp-kontak-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.lp-kontak-box {
+  background: #FAF7F1;
+  border: 1px solid #EAE0D2;
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+.lp-kontak-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: #9C7575;
 }
 .lp-kontak-val {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 1.5;
   color: #240808;
   word-break: break-word;
 }
+.lp-kontak-link {
+  color: #6E151A;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lp-kontak-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lp-legal-cta-primary,
+.lp-legal-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.lp-legal-cta-primary {
+  background: #6E151A;
+  color: #FFFEF9;
+}
+.lp-legal-cta-ghost {
+  border: 1px solid #DDD0C4;
+  background: #FFFEF9;
+  color: #6E151A;
+}
 @media (min-width: 640px) {
-  .lp-legal-card { padding: 32px !important; }
+  .lp-legal-main { padding: 36px 20px 72px; }
+  .lp-legal-nav { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .lp-legal-card { padding: 34px 36px !important; }
+  .lp-legal-sec { padding: 18px 20px; }
+  .lp-legal-h2 { font-size: 15.5px; }
+  .lp-legal-p, .lp-legal-list, .lp-legal-olist { font-size: 14px; }
+  .lp-kontak-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-kontak-full { grid-column: span 2; }
   .lp-faq-card { border-radius: 20px; }
   .lp-faq-btn { padding: 18px 22px; }
   .lp-faq-q { font-size: 17px; }
