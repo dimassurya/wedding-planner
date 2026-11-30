@@ -219,7 +219,9 @@ import { useReminderNotifications } from './composables/useReminderNotifications
 // nampilin LandingPage — biar app yang login duluan gak ke-redirect ke landing
 // pas session-nya masih aktif. VITE_APP_URL nunjuk ke deployment app beneran,
 // dipakai LandingPage buat nge-link CTA-nya keluar (bukan sesama origin).
-const SITE_MODE = import.meta.env.VITE_SITE_MODE || (new URLSearchParams(window.location.search).get('landing') === '1' ? 'landing' : 'app')
+const _urlParams = new URLSearchParams(window.location.search)
+const _legalPages = ['syarat-ketentuan', 'kebijakan-refund', 'faq', 'kontak']
+const SITE_MODE = import.meta.env.VITE_SITE_MODE || (_urlParams.get('landing') === '1' || _legalPages.includes(_urlParams.get('page')) ? 'landing' : 'app')
 const APP_URL    = import.meta.env.VITE_APP_URL || 'https://wedding-planner-ruddy-six.vercel.app/'
 
 const store        = useWeddingStore()
